@@ -105,7 +105,7 @@ app.get('/api/invite', async (req, res) => {
   if (inv) {
     const p = req.profile, first = !p.events.some(e => e.type === 'invite' && e.data.slug === inv.slug);
     p.invite = { kind: inv.kind, slug: inv.slug }; p.events.push({ t: Date.now(), type: 'invite', data: { kind: inv.kind, slug: inv.slug } }); await save(p);
-    if (first && inv.kind === 'for') notify(`Resume Quest: the link for ${inv.to || inv.slug}${inv.company ? ` (${inv.company})` : ''} was just opened.`);
+    if (first && inv.kind === 'for') notify(`Portfolio Quest: the link for ${inv.to || inv.slug}${inv.company ? ` (${inv.company})` : ''} was just opened.`);
   }
   if (!inv) return res.json(null);
   const { coverLetter, _db, ...pub } = inv;
@@ -136,7 +136,7 @@ const base = req => `${req.protocol}://${req.get('host')}`;
 const DESCRIPTION = `${OWNER_FULL}: software engineer and founder of Goodform. AI agents, MCP servers, and the platforms client sites run on.`;
 // Search engines and assistants: who he is, what this site is, what he built. One graph, the same on / and /plain.
 const jsonLd = b => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'WebSite', '@id': `${b}/#site`, url: `${b}/`, name: `${OWNER_FULL} | Resume Quest`, description: DESCRIPTION, inLanguage: 'en', author: { '@id': `${b}/#me` } },
+  { '@type': 'WebSite', '@id': `${b}/#site`, url: `${b}/`, name: `${OWNER_FULL} | Portfolio Quest`, description: DESCRIPTION, inLanguage: 'en', author: { '@id': `${b}/#me` } },
   { '@type': 'ProfilePage', '@id': `${b}/plain#page`, url: `${b}/plain`, name: `${OWNER_FULL}: resume`, isPartOf: { '@id': `${b}/#site` }, mainEntity: { '@id': `${b}/#me` } },
   { '@type': 'Person', '@id': `${b}/#me`, name: OWNER_FULL, url: `${b}/`, jobTitle: 'Software engineer', description: resume().headline, worksFor: { '@type': 'Organization', name: 'Goodform' },
     address: { '@type': 'PostalAddress', addressLocality: 'San Diego', addressRegion: 'CA', addressCountry: 'US' }, knowsAbout: [STACK.frontend, STACK.backend, STACK.data, STACK.ai, STACK.platform].flat(), email: `mailto:${CONTACT.email}`, sameAs: [CONTACT.linkedin, CONTACT.github, CONTACT.medium] },
@@ -310,7 +310,7 @@ app.post('/api/contact', async (req, res) => {
   p.name ||= c.name.split(' ')[0];
   p.events.push({ t: Date.now(), type: 'contact', data: { consent: c.consent } });
   await save(p);
-  notify(`Resume Quest: new message from ${c.name}${c.company ? ` at ${c.company}` : ''}. Read it in /admin.`);
+  notify(`Portfolio Quest: new message from ${c.name}${c.company ? ` at ${c.company}` : ''}. Read it in /admin.`);
   if (c.consent) learn(p, contactId);
   res.json({ ok: true });
 });
@@ -497,7 +497,7 @@ if (PROD) {
 else app.use((await (await import('vite')).createServer({ server: { middlewareMode: true } })).middlewares);
 
 const port = process.env.PORT || 3000;
-const server = app.listen(port, () => console.log(`resume quest on http://localhost:${port} (${store.kind}, persona ${Math.round(persona().length / 1024)} KB)`));
+const server = app.listen(port, () => console.log(`portfolio quest on http://localhost:${port} (${store.kind}, persona ${Math.round(persona().length / 1024)} KB)`));
 
 // Presence: every open tab is a ghost in town. Positions only, no names, nothing stored.
 const wss = new WebSocketServer({ server, path: '/ws' });

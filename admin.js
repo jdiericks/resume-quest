@@ -23,9 +23,9 @@ export function ownerFromHandoff(token, now = Date.now()) {
   if (!ON || !body || !sig || extra !== undefined || !safeEq(sig, mac(body))) return null;
   try { const p = JSON.parse(Buffer.from(body, 'base64url').toString()); return p && p.exp * 1000 > now && p.aud === 'resume-quest' && p.role === 'owner' && typeof p.sub === 'string' ? p : null; } catch { return null; }
 }
-const LOGIN = msg => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Resume Quest admin</title>
+const LOGIN = msg => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Portfolio Quest admin</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15121c;color:#fbf7f2;font:15px system-ui}main{display:grid;gap:12px;width:min(340px,86vw)}a.b{font:inherit;padding:10px 12px;border:3px solid #ff4fa3;background:#ff4fa3;color:#15121c;font-weight:700;text-align:center;text-decoration:none}p{margin:0;color:#b9b2c8}p[role=alert]{color:#ff9ac0}</style>
-<main><h1 style="margin:0;font-size:20px">Resume Quest admin</h1><p>This uses your CMS sign-in. It keeps no password of its own.</p>${msg ? `<p role="alert">${msg}</p>` : ''}
+<main><h1 style="margin:0;font-size:20px">Portfolio Quest admin</h1><p>This uses your CMS sign-in. It keeps no password of its own.</p>${msg ? `<p role="alert">${msg}</p>` : ''}
 ${CMS ? `<a class="b" href="${CMS}/admin/resume">Sign in with the CMS</a>` : '<p role="alert">Sign-in is not set up yet: GOODFORM_CMS_ADMIN_URL must be set on this service.</p>'}</main>`;
 
 export function mountAdmin(app, { CONTENT, PERSONA_DEFAULT, resume, personaFiles, store, cache, hit, caps, INVITES, FILE_INVITES, answers, live, broadcast, notify, forget }) {
@@ -176,8 +176,8 @@ export function mountAdmin(app, { CONTENT, PERSONA_DEFAULT, resume, personaFiles
   api.post('/clients/:slug/ticket', upstream(req => {
     const title = clean(req.body?.title, 200).trim(), body = clean(req.body?.body, 5000).trim(), kind = ['auto', 'content', 'code', 'person'].includes(req.body?.kind) ? req.body.kind : 'auto';
     if (!title) throw Object.assign(new Error('a title is needed'), { status: 400 });
-    return dispatchTicket({ site: req.params.slug, title, body, kind, by: 'Resume Quest admin', link: `${req.protocol}://${req.get('host')}/admin#clients` });
+    return dispatchTicket({ site: req.params.slug, title, body, kind, by: 'Portfolio Quest admin', link: `${req.protocol}://${req.get('host')}/admin#clients` });
   }));
-  api.post('/test-webhook', (_, res) => { notify('Resume Quest: test ping from the admin page.'); res.json({ ok: true, configured: !!process.env.NOTIFY_WEBHOOK }); });
+  api.post('/test-webhook', (_, res) => { notify('Portfolio Quest: test ping from the admin page.'); res.json({ ok: true, configured: !!process.env.NOTIFY_WEBHOOK }); });
   app.use('/api/admin', api);
 }

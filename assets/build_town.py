@@ -1,4 +1,4 @@
-# Builds every building, prop and piece of room dressing for Resume Quest, saves assets/town.blend and
+# Builds every building, prop and piece of room dressing for Portfolio Quest, saves assets/town.blend and
 # exports one .glb per model to public/models/props/. Run it in a background Blender, never in a session
 # with other work open (it starts from an empty file):
 #

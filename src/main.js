@@ -18,7 +18,7 @@ import { track, listeners, chat, setName, me, forget, invite, ask as shellAsk, s
 import { touch, initTouch } from './touch.js';
 import { OWNER, OWNER_FULL, COLS, ROWS, STREET, SPAWN, BUILDINGS, STICKERS, TESTIMONIALS, PROJECTS, STACK, STACK_JSON, OUTSIDE, VAULT_CODE, DIG, SHIP, ownerStatus } from './content.js';
 // Easter egg, for whoever opens the console: where the source is, and where to start digging.
-console.log('%cRESUME QUEST%c\nReading the console? The source is at github.com/jdiericks/resume-quest.\nThe PC in the office has a terminal of its own. Start with: ls -a', 'font: 700 16px monospace; color: #ff4fa3', 'font: 12px monospace');
+console.log('%cPORTFOLIO QUEST%c\nReading the console? The source is at github.com/jdiericks/resume-quest.\nThe PC in the office has a terminal of its own. Start with: ls -a', 'font: 700 16px monospace; color: #ff4fa3', 'font: 12px monospace');
 const M = OUTSIDE.margin;
 const TOWN = BUILDINGS;
 
@@ -276,7 +276,8 @@ async function pullLever(it) {
   skill('console', 'Designated Driver', 'You flew a box. Leave by the door to see where.');
   return say(`${it.text} You pull the big lever. The column rises and falls, the floor leans, and something outside wheezes and groans. ${shipAt === 'alien' ? 'The scanner shows a purple plain under the wrong sky.' : 'The scanner shows a small town, a house and an office.'} The door is behind you.`);
 }
-buildAlien({ group: alien, colliders: colliders.alien, interactables: interactables.alien, prop, say, onBox: () => useBox(),
+const otherWorld = buildAlien({ group: alien, colliders: colliders.alien, interactables: interactables.alien, prop, say, onBox: () => useBox(),
+  onShard: (n, of) => { sound.pickup(); emote(player, '!'); track('egg-shard', { n }); if (n < of) return toast(`Star shard ${n} of ${of}.`); impact('ALL FIVE'); skill('shards', 'Rock Collector', 'Five star shards. The locals are impressed, in their way.'); },
   onGate: async () => { await say('The ring home. Seven chevrons light, and the pool stands up.'); sound.secret(); await fade(() => { setMode('world'); const p = townItem('gate'); land(p.x, p.z); }); } });
 let wentOutside = false;
 for (const st of STICKERS) if (st.where === 'world') placeSticker(st, world, tx(st.x), tz(st.z));
@@ -440,7 +441,7 @@ function photo() {
   const tw = g.measureText(cap).width + 16 * u, th = 18 * u, bx = 16 * u, by = h - 16 * u - th;
   g.fillStyle = '#fbf7f2'; g.fillRect(bx, by, tw, th); g.lineWidth = 2 * u; g.strokeStyle = '#15121c'; g.strokeRect(bx, by, tw, th);
   g.fillStyle = '#15121c'; g.textBaseline = 'middle'; g.fillText(cap, bx + 8 * u, by + th / 2);
-  const a = document.createElement('a'); a.download = `resume-quest-${Date.now()}.png`; a.href = c.toDataURL('image/png'); a.click();
+  const a = document.createElement('a'); a.download = `portfolio-quest-${Date.now()}.png`; a.href = c.toDataURL('image/png'); a.click();
   flash(); toast('Snap. Saved to your downloads.'); track('photo');
 }
 
@@ -552,7 +553,7 @@ const CMDS = {
 const dev = () => (dev.p ??= fetch('/api/source').then(r => r.json()).catch(() => ({ files: [] }))); // file list, snapshot and evals, fetched once
 // Easter egg: the vault. The code is out in the world; cracking it turns on moon boots and the xray command.
 let cheats = !!localStorage.egg_terminal, xray = false;
-const VAULT_TEXT = `ACCESS GRANTED  root@resume-quest
+const VAULT_TEXT = `ACCESS GRANTED  root@portfolio-quest
   moon boots .... on    (space jumps much higher; walls are suggestions now)
   xray .......... type it to see the town as wireframe
   note .......... "If you got here you read signs, source, or both. That is the job.
@@ -805,7 +806,7 @@ function tick() {
   } else anim = 0;
   // vertical: gravity, landing on the ground or on top of blocks
   const floorY = mode === 'world' ? blocks.floorAt(player.position.x, player.position.z, py) : 0;
-  vy -= GRAVITY * dt; py += vy * dt;
+  vy -= GRAVITY * (mode === 'alien' ? 0.45 : 1) * dt; py += vy * dt; // you weigh less on the other world
   if (vy > 0 && mode === 'world' && blocks.solid(player.position.x, player.position.z, py)) { py -= vy * dt; vy = 0; } // bumped his head
   if (py <= floorY) { if (!grounded && vy < -6) { dust(player.position.x, player.position.z); sound.land(); } py = floorY; vy = 0; grounded = true; } else grounded = false;
   player.position.y = py;
@@ -830,7 +831,7 @@ function tick() {
   }
   updateNpc(dt);
   shadow.position.set(player.position.x, floorY + 0.01, player.position.z);
-  updateCat(dt); updatePal(dt);
+  updateCat(dt); updatePal(dt); if (mode === 'alien') otherWorld.update(dt, player.position);
   presence.update(dt, { x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2), room: mode === 'world' ? (blocks.isOutside(player.position) ? 'yard' : 'world') : mode === 'alien' ? 'alien' : current?.id, facing, moving, kind: visitorKind() });
   let bots = visitorKind() === 'agent' ? 1 : 0;
   for (const g of presence.ghosts.values()) {
@@ -890,8 +891,8 @@ menuBtn.onclick = e => { e.currentTarget.blur(); menu(); };
 if (!onTouch) menuBtn.textContent = 'menu (M)';
 document.getElementById('tourBtn').onclick = e => { e.currentTarget.blur(); menu(false); tour(); };
 const s0 = ownerStatus();
-const controls = (onTouch ? 'Drag the stick to walk, push it all the way to dash, tap A to poke at things.' : 'Walk with WASD or the arrows, hold shift to dash, press E to poke at things.') + (onTouch ? ' Want the tour again? It is in the menu, top right.' : ' Want the tour again? Press T. M opens the menu.');
-const intro = () => me().then(p => { if (p.chatTurns > 0 || p.events.filter(e => e.type === 'start').length > 1) { name ||= p.name || ''; return say(`Back again${name ? `, ${name}` : ''}. ${OWNER} is ${s0.doing} right now. Skip the walk: press 1, 2 or 3 to jump to the house, the office or the cafe, or ${onTouch ? 'open the menu' : 'T'} for the tour.`); }
+const controls = (onTouch ? 'Drag the stick to walk, push it all the way to dash, tap A to poke at things.' : 'Walk with WASD or the arrows, hold shift to dash, press E to poke at things.') + (onTouch ? '' : ' Want the tour again? Press T. M opens the menu.');
+const intro = () => me().then(p => { if (p.chatTurns > 0 || p.events.filter(e => e.type === 'start').length > 1) { name ||= p.name || ''; return say(`Back again${name ? `, ${name}` : ''}. ${OWNER} is ${s0.doing} right now. ${onTouch ? 'The house, the office and the cafe are where you left them.' : 'Skip the walk: press 1, 2 or 3 to jump to the house, the office or the cafe, or T for the tour.'}`); }
   return say(`Hi${name ? ` ${name}` : ''}. Yes, this is a resume. ${controls} It's ${s0.clock} for ${OWNER}, so he's ${s0.doing}. Go talk to him; he answers.`);
 }).catch(() => say(`Hi. Yes, this is a resume. Walk with WASD, press E to poke at things.`));
 // A link can arrange the visit: ?from=<source> sets tone, quest and start; ?for=<slug> is a personal application link.

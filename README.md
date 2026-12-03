@@ -1,4 +1,6 @@
-# Resume Quest
+# Portfolio Quest
+
+(The repository, the package and the Railway service are still named `resume-quest`, the site's first name.)
 
 Live: https://jonluke.dev (Railway project `resume-quest`, Postgres attached). `CANONICAL_HOST` is set to it there, so the Railway address and `www` redirect to it.
 
@@ -26,7 +28,7 @@ also has "skip tour" (Esc) and "see the resume". A
 personal `?for=` link still shows its landing panel first, then the tour, greeting the person by name. After that the tour
 only runs from the menu or T. On phones the stick and small buttons hide while a bubble or panel is open.
 
-The tour, motion and sound live in a menu: the small button at the top right, or M. The name card at the bottom left (top left on a phone) has his name, email, resume, blog and the privacy page for the whole visit. `/blog` lists the posts as a plain page. Esc closes it. Toasts
+The tour, motion and sound live in a menu: the small button at the top right, or M. A phone shows no menu and no counters: only the name card and the controls, and it does not zoom on a double tap. The quest log's heading folds it away. The name card at the bottom left (top left on a phone) has his name, email, resume, blog and the privacy page for the whole visit. `/blog` lists the posts as a plain page. Esc closes it. Toasts
 (the "you still there?" line) are drawn above every other panel.
 
 ## Links for a role
@@ -248,7 +250,7 @@ up in the twin's observations.
 
 ## Links that change the visit
 
-`invites.json` holds two kinds of entries. `?from=<source>` (linkedin, github, x, email) sets the
+`invites.json` holds two kinds of entries. `?from=<source>` (linkedin, github, x, facebook, email) sets the
 intro line, the tone the twin uses, the quest, which door you start at, and which projects he steers
 toward. `?for=<slug>` is a personal link for one person or application: a landing panel with a
 greeting, a cover letter (markdown, rendered), a tailored `/plain?for=<slug>` resume with the letter

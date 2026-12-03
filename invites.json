@@ -3,9 +3,9 @@
   "sources": {
     "linkedin": {
       "tone": "professional",
-      "quest": "hiring",
+      "quest": "curious",
       "spawn": "office",
-      "intro": "You came in from LinkedIn, so I'll keep this tidy: the office has the work, the cafe has the contact form, and I answer questions in person.",
+      "intro": "You came in from LinkedIn, so I'll keep this tidy: the office has the work, the house has the rest of me, and I answer questions in person.",
       "emphasize": [
         "goodform-cms",
         "dispatch",
@@ -30,6 +30,16 @@
       "intro": "Hello, timeline. There is a wall around this town and you are allowed to break it.",
       "emphasize": [
         "noematic"
+      ]
+    },
+    "facebook": {
+      "tone": "playful",
+      "quest": "curious",
+      "spawn": "street",
+      "intro": "You came in from Facebook, so some of you know me already. This is my portfolio, and it is a small game. Walk around; the house is the part about me.",
+      "emphasize": [
+        "goodform-cms",
+        "mypets"
       ]
     },
     "email": {

@@ -49,7 +49,7 @@ canvas { display: block; image-rendering: pixelated; }
 body.touch #joy, body.touch #btnA, body.touch #btnB, body.touch #btnJ { display: flex; }
 #btnJ { right: 36px; bottom: 136px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--ink); background: var(--green); color: var(--ink); font: 16px 'Press Start 2P', monospace; align-items: center; justify-content: center; box-shadow: 4px 4px 0 var(--ink); }
 #btnB { right: 136px; bottom: 60px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--ink); background: var(--neon); color: var(--ink); font: 16px 'Press Start 2P', monospace; align-items: center; justify-content: center; box-shadow: 4px 4px 0 var(--ink); }
-body.touch #help { display: none; }
+body.touch :is(#help, #topbar, #hud, #stars, #here) { display: none; } /* a phone keeps the name card and the controls, nothing else */
 /* touch: while anything is open the stick and the small buttons step aside so nothing sits on top of it (a short ". . ." bubble
    used to hide under J). A stays, because it advances dialogs, and the bubble drops into the room that frees. */
 body.touch:has(#dialog.open, #form.open, #term.open, #desktop.open, #strip.open, #invite.open, #letter.open, #caption.open) :is(#joy, #btnJ, #btnB) { display: none; }
@@ -78,6 +78,7 @@ body.touch #term { inset: 4vh 3vw 200px; }
 #plate b { font-size: 10px; } #plate a { color: var(--ink); }
 body.touch #plate { top: 14px; bottom: auto; } /* the stick has the bottom left on a phone */
 #quest { left: 14px; top: 14px; padding: 10px 12px; font-size: 8px; line-height: 1.9; max-width: 260px; }
+#quest { pointer-events: auto; } #quest .fold { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } #quest.folded :is(i, div) { display: none; }
 #quest b { color: var(--pink); } #quest i { color: #4a4660; font-style: normal; } #quest .done { color: #4a4660; text-decoration: line-through; }
 #stars { right: 14px; top: 56px; padding: 7px 9px; font-size: 9px; color: #c98b00; }
 #title { position: absolute; left: -2vw; top: 14%; padding: 14px 7vw 14px 5vw; background: var(--ink); color: var(--paper); font-size: clamp(16px, 3vw, 34px); letter-spacing: .04em; transform: skew(-12deg) translateX(-130%); border-right: 10px solid var(--accent, var(--pink)); opacity: 0; pointer-events: none; white-space: nowrap; }

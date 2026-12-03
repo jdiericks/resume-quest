@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="robots" content="noindex">
-<title>Resume Quest admin</title>
+<title>Portfolio Quest admin</title>
 <style>
 :root { --ink:#15121c; --paper:#fbf7f2; --line:#2e2a3d; --card:#1e1a2b; --mute:#9a95b3; --pink:#ff4fa3; --teal:#4fd1ff; --green:#39ff88; --gold:#ffd166; }
 * { box-sizing: border-box; } body { margin:0; background:var(--ink); color:var(--paper); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
@@ -22,7 +22,7 @@ input, select, textarea { font:inherit; background:var(--ink); color:var(--paper
 </style>
 </head>
 <body>
-<header><b>Resume Quest</b><nav id="nav"></nav><form method="post" action="/admin/logout"><a class="btn" href="/" target="_blank">open the game</a> <button>sign out</button></form></header>
+<header><b>Portfolio Quest</b><nav id="nav"></nav><form method="post" action="/admin/logout"><a class="btn" href="/" target="_blank">open the game</a> <button>sign out</button></form></header>
 <main id="main"></main><aside id="drawer"></aside><div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s), main = $('#main'), drawer = $('#drawer');
@@ -63,7 +63,7 @@ const V = {
   },
   async messages() {
     const m = await api('/messages');
-    return `<h2>Messages</h2>` + (m.length ? m.map(c => `<div class="card" style="margin-bottom:10px"><div class="row"><b style="font-size:15px;display:inline">${esc(c.name)}</b><a href="mailto:${esc(c.email)}?subject=Re: your note on Resume Quest">${esc(c.email)}</a>${c.company ? `<span class="tag">${esc(c.company)}</span>` : ''}<span class="tag ${(c.status || 'new') === 'new' ? 'p' : ''}">${esc(c.status || 'new')}</span>${/vault|lantern/i.test(c.message) ? '<span class="tag g">found a secret</span>' : ''}<span class="grow"></span><span class="mute">${when(c.created_at)}</span></div>
+    return `<h2>Messages</h2>` + (m.length ? m.map(c => `<div class="card" style="margin-bottom:10px"><div class="row"><b style="font-size:15px;display:inline">${esc(c.name)}</b><a href="mailto:${esc(c.email)}?subject=Re: your note on Portfolio Quest">${esc(c.email)}</a>${c.company ? `<span class="tag">${esc(c.company)}</span>` : ''}<span class="tag ${(c.status || 'new') === 'new' ? 'p' : ''}">${esc(c.status || 'new')}</span>${/vault|lantern/i.test(c.message) ? '<span class="tag g">found a secret</span>' : ''}<span class="grow"></span><span class="mute">${when(c.created_at)}</span></div>
 <pre>${esc(c.message)}</pre>${c.enrichment ? `<details><summary class="mute">concierge research</summary><pre>${esc(JSON.stringify(c.enrichment, null, 1))}</pre></details>` : ''}
 <div class="row">${['new', 'replied', 'archived'].filter(s => s !== (c.status || 'new')).map(s => `<button onclick="act(() => api('/messages/${c.id}', 'POST', { status: '${s}' }))">mark ${s}</button>`).join('')}${c.visitor_id ? `<button onclick="visitor('${c.visitor_id}')">their visit</button>` : ''}</div></div>`).join('') : '<p class="mute">No messages yet.</p>');
   },

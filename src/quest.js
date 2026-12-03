@@ -31,10 +31,12 @@ export function initQuest({ el, onComplete }) {
   const render = () => {
     const q = QUESTS[type];
     const done = q.steps.map(([, t]) => !!t(ev));
-    el.innerHTML = `<b>QUEST LOG</b> <i>${q.title}${localStorage.egg_sword ? ' · class: Swordmaster' : ''}</i>` + q.steps.map(([label], i) => `<div class="${done[i] ? 'done' : ''}">${done[i] ? '■' : '□'} ${label}</div>`).join('');
+    const folded = localStorage.questFolded === '1'; el.classList.toggle('folded', folded); // the heading is a button: it folds the list away
+    el.innerHTML = `<button type="button" class="fold" aria-expanded="${!folded}"><b>QUEST LOG</b> ${folded ? `${done.filter(Boolean).length}/${done.length} ▸` : '▾'}</button> <i>${q.title}${localStorage.egg_sword ? ' · class: Swordmaster' : ''}</i>` + q.steps.map(([label], i) => `<div class="${done[i] ? 'done' : ''}">${done[i] ? '■' : '□'} ${label}</div>`).join('');
     if (!completed && done.every(Boolean)) { completed = true; onComplete(type); }
   };
   render();
+  el.addEventListener('click', e => { if (!e.target.closest('.fold')) return; localStorage.questFolded = localStorage.questFolded === '1' ? '0' : '1'; render(); });
   return {
     note(t, data = {}) { ev.push({ type: t, data }); render(); },
     setType(t) { if (!QUESTS[t] || t === type) return; type = t; completed = false; render(); },
@@ -50,12 +52,12 @@ export function visitorCard({ name, type, rooms, stickers, clock }) {
   g.fillStyle = 'rgba(21,18,28,.22)'; for (let y = 0; y < 630; y += 10) for (let x = 0; x < 1200; x += 10) if (x + y > 1300) g.fillRect(x, y, 3, 3);
   g.lineWidth = 16; g.strokeStyle = '#15121c'; g.strokeRect(8, 8, 1184, 614);
   g.fillStyle = '#15121c'; g.fillRect(40, 40, 520, 90);
-  g.fillStyle = '#ff4fa3'; g.font = '900 34px "Press Start 2P", monospace'; g.fillText('RESUME QUEST', 60, 100);
+  g.fillStyle = '#ff4fa3'; g.font = '900 30px "Press Start 2P", monospace'; g.fillText('PORTFOLIO QUEST', 60, 100);
   g.fillStyle = '#15121c'; g.font = '700 22px "Press Start 2P", monospace';
   const lines = [`VISITOR: ${(name || 'STRANGER').toUpperCase()}`, `QUEST: ${QUESTS[type].title.toUpperCase()} · CLEARED`, `ROOMS: ${rooms.join(', ').toUpperCase() || 'NONE'}`, `STICKERS: ${'★'.repeat(stickers)}${'☆'.repeat(7 - stickers)}`, `MET ${OWNER.toUpperCase()} AT ${clock} HIS TIME`];
   lines.forEach((l, i) => g.fillText(l, 60, 200 + i * 56));
   g.font = '18px "Press Start 2P", monospace'; g.fillStyle = '#4a4660'; g.fillText('jonluke.dev', 60, 560);
-  const a = document.createElement('a'); a.download = 'resume-quest-card.png'; a.href = c.toDataURL('image/png'); a.click();
+  const a = document.createElement('a'); a.download = 'portfolio-quest-card.png'; a.href = c.toDataURL('image/png'); a.click();
 }
 
 export const stickers = {
