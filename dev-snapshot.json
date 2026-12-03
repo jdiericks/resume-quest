@@ -1,0 +1,78 @@
+{
+ "at": "2026-12-03T20:48:36.181Z",
+ "git": [
+  {
+   "hash": "f3ae0af",
+   "date": "2026-12-03",
+   "subject": "Resume Quest: my portfolio and resume as a small town you can walk around"
+  }
+ ],
+ "tests": {
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "ms": 657,
+  "names": [
+   {
+    "ok": true,
+    "name": "CMS hand-off: only a fresh owner token made for this app signs in"
+   },
+   {
+    "ok": true,
+    "name": "weather codes map to words"
+   },
+   {
+    "ok": true,
+    "name": "tracked data is capped and stringified"
+   },
+   {
+    "ok": true,
+    "name": "private ips and emails are detected"
+   },
+   {
+    "ok": true,
+    "name": "fallback greeting uses what it has"
+   },
+   {
+    "ok": true,
+    "name": "owner schedule follows his timezone"
+   },
+   {
+    "ok": true,
+    "name": "every room has the npc spots its states need"
+   },
+   {
+    "ok": true,
+    "name": "observations are derived, not raw"
+   },
+   {
+    "ok": true,
+    "name": "markdown helper renders headings, lists, links and strips TODOs"
+   },
+   {
+    "ok": true,
+    "name": "owner commutes for a few minutes after a schedule change"
+   },
+   {
+    "ok": true,
+    "name": "blocks only go outside the wall ring and inside the yard"
+   },
+   {
+    "ok": true,
+    "name": "rate limiter allows max hits per window, then recovers"
+   },
+   {
+    "ok": true,
+    "name": "decor has a model file and blocks nothing a visitor or the NPC needs"
+   },
+   {
+    "ok": true,
+    "name": "content from the admin is cleaned before it is served"
+   },
+   {
+    "ok": true,
+    "name": "the resume PDF is well formed and breaks across pages"
+   }
+  ]
+ }
+}
