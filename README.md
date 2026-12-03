@@ -212,7 +212,7 @@ striped awning, round sign, string lights and umbrella tables. Dusk sky, neon, s
 
 ## The wall and the yard
 
-Town is ringed by a two-high Minecraft-style wall (stone, moss, neon, tech blocks drawn on canvases).
+Town is ringed by a two-high wall of blocks (stone, moss, neon, tech blocks drawn on canvases).
 It is per visitor: three hits with E break a block, the one above drops, and you walk out into the
 yard, where the architecture is physical: server rack, database tower, dish, the prompt scroll, your
 file, each wired to the wall with pulsing cables; pipes at the corners, vines on the stone, trees

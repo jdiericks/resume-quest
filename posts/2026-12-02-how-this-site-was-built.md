@@ -6,7 +6,7 @@ architecture is physical. Here is what it actually runs on.
 ## Front
 
 Three.js renders the world. Every texture is drawn on a canvas when the page loads, so the build
-ships no image files: grass, bricks, planks, the Minecraft blocks, the neon signs, the sprites. GSAP
+ships no image files: grass, bricks, planks, the building blocks, the neon signs, the sprites. GSAP
 handles fades, bobbing, speed lines, and the little emote bubbles. The characters are glTF models
 (KayKit, CC0) with the weapons hidden and materials swapped for toon shading; before they load, a
 procedurally drawn manga sprite stands in.

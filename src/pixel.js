@@ -32,7 +32,7 @@ export const skyTexture = () => canvasTex(1, 128, g => {
 // deterministic pseudo-random so the map looks the same every visit
 const rnd = (x, y, s = 0) => { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
 
-// Minecraft-style block faces, 16px with a dark rim. type: stone, moss, wood, neon, tech
+// Block faces for the wall and the yard, 16px with a dark rim. type: stone, moss, wood, neon, tech
 export const blockTexture = type => canvasTex(16, 16, g => {
   const base = { stone: '#7d7f8c', moss: '#7d7f8c', wood: '#8a5a3a', neon: '#161a2e', tech: '#1b2230' }[type] || '#7d7f8c';
   g.fillStyle = base; g.fillRect(0, 0, 16, 16);
