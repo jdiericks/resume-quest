@@ -27,6 +27,16 @@ const BUILDERS = {
     g.add(keep(pool));
     return g;
   },
+  // inside the box: the six-sided console and its glass column, a hat stand, and the round things in the wall
+  console: () => {
+    const g = group(cyl(0.9, 1.15, 0.9, '#2f6f78', 0, 0.45, 0, 6), cyl(1.2, 0.9, 0.16, '#c9a45c', 0, 0.98, 0, 6), cyl(0.5, 0.5, 0.12, '#c9a45c', 0, 3, 0, 6));
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.9, 10), new THREE.MeshBasicMaterial({ color: '#8ff5ff', transparent: true, opacity: 0.75 })); column.position.y = 2; g.add(keep(column));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6, l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.12), glow(['#ff4fa3', '#39ff88', '#ffd166'][i % 3])); l.position.set(Math.cos(a) * 0.85, 1.09, Math.sin(a) * 0.85); g.add(keep(l)); }
+    g.add(keep(new THREE.PointLight('#8ff5ff', 3, 9))); g.children.at(-1).position.y = 2.2;
+    return g;
+  },
+  hatstand: () => group(cyl(0.3, 0.34, 0.08, WOOD, 0, 0.04, 0), cyl(0.05, 0.05, 1.8, WOOD, 0, 0.9, 0), box(0.7, 0.05, 0.05, WOOD, 0, 1.7, 0), box(0.16, 1.5, 0.05, '#b3261e', 0.3, 0.95, 0), box(0.16, 0.25, 0.05, '#ffd166', 0.3, 0.3, 0)),
+  roundels: () => { const g = group(); for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) { const r = new THREE.Mesh(new THREE.CircleGeometry(0.3, 18), glow('#ffcf8a')); r.position.set(i * 1.15 + (j ? 0.57 : 0), 0.9 + j * 0.85, 0); g.add(keep(r)); } return g; },
   bluebox: () => {
     const B = '#1f3f8f', T = '#17306e', g = group(box(1.15, 0.12, 1.15, T, 0, 0.06, 0), box(1, 2, 1, B, 0, 1.12, 0), box(1.1, 0.14, 1.1, T, 0, 2.19, 0), box(0.8, 0.12, 0.8, T, 0, 2.32, 0), box(0.9, 0.16, 0.03, '#0b0914', 0, 2, 0.51), box(0.03, 1.8, 0.03, T, 0, 1.05, 0.51));
     for (const x of [-0.24, 0.24]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.03), glow('#dff6ff')); w.position.set(x, 1.68, 0.51); g.add(keep(w)); }

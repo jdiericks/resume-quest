@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { groundTexture, wallTexture, stripeTexture, doorTexture, plankTexture, neonSign, screenTexture, emoteTexture, skyTexture, toonGradient, sheetFor } from './pixel.js';
 import { say, ask, advance, cancel, dialogOpen, inputActive, overlayOpen, converse, prompt, toast, fade, lines, flash, motion, terminal, contactForm, strip, titleCard, impact, landing, skill } from './dialog.js';
 import { arcade } from './arcade.js';
+import { ALIEN, buildAlien } from './alien.js';
 import { initAmbience } from './ambience.js';
 import { initQuest, visitorCard, stickers } from './quest.js';
 import { prop, decor, preload } from './props.js';
@@ -15,7 +16,7 @@ import { openDesktop } from './desktop.js';
 import { sound } from './sound.js';
 import { track, listeners, chat, setName, me, forget, invite, ask as shellAsk, sendContact } from './track.js';
 import { touch, initTouch } from './touch.js';
-import { OWNER, OWNER_FULL, COLS, ROWS, STREET, SPAWN, BUILDINGS, STICKERS, TESTIMONIALS, PROJECTS, STACK, STACK_JSON, OUTSIDE, VAULT_CODE, DIG, ownerStatus } from './content.js';
+import { OWNER, OWNER_FULL, COLS, ROWS, STREET, SPAWN, BUILDINGS, STICKERS, TESTIMONIALS, PROJECTS, STACK, STACK_JSON, OUTSIDE, VAULT_CODE, DIG, SHIP, ownerStatus } from './content.js';
 // Easter egg, for whoever opens the console: where the source is, and where to start digging.
 console.log('%cRESUME QUEST%c\nReading the console? The source is at github.com/jdiericks/resume-quest.\nThe PC in the office has a terminal of its own. Start with: ls -a', 'font: 700 16px monospace; color: #ff4fa3', 'font: 12px monospace');
 const M = OUTSIDE.margin;
@@ -58,8 +59,8 @@ const box = (w, h, d, mat) => outlined(new THREE.Mesh(new THREE.BoxGeometry(w, h
 const keep = o => { o.userData.keep = true; return o; }; // survives the swap to a Blender model (models.js)
 const signPlane = (text, color, w = 3.2) => new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.1875), new THREE.MeshBasicMaterial({ map: neonSign(text, color), transparent: true }));
 
-const colliders = { world: [], room: [], under: [] }; // under: the dungeon below the town, so nothing on the surface blocks or prompts down there
-const interactables = { world: [], room: [], under: [] };
+const colliders = { world: [], room: [], under: [], alien: [] }; // under: the dungeon below the town, so nothing on the surface blocks or prompts down there
+const interactables = { world: [], room: [], under: [], alien: [] };
 const roomTweens = [];
 
 // --- manga concentration lines (SVG overlay) ---
@@ -147,7 +148,7 @@ function building(b, g) {
 // trees and street lamps
 const seed = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 for (let z = 1; z < ROWS - 1; z++) for (let x = 1; x < COLS - 1; x++) {
-  if (paths.has(`${x},${z}`) || occupied.has(`${x},${z}`) || seed(x, z) < 0.92 || Math.abs(z - STREET) < 2 || (Math.abs(z - SPAWN.z) < 3 && Math.abs(x - SPAWN.x) < 4)) continue;
+  if (paths.has(`${x},${z}`) || occupied.has(`${x},${z}`) || OUTSIDE.items.some(i => Math.abs(i.x - x) < 2 && Math.abs(i.z - z) < 2) || seed(x, z) < 0.92 || Math.abs(z - STREET) < 2 || (Math.abs(z - SPAWN.z) < 3 && Math.abs(x - SPAWN.x) < 4)) continue;
   makeTree(x, z);
 }
 function makeTree(x, z) {
@@ -247,18 +248,36 @@ const blocks = initBlocks({ world, tx, tz, reduced: motion.reduced, onError: toa
   else if (what === 'fixed') toast('It rings like a bell and does not move.');
   else if (what === 'hit') { track('wall-hit'); if (b.hits === 1) toast('It cracked. Two more.'); }
 } });
-decorateYard({ world, colliders, interactables, tx, tz, prop, tree: makeTree, reduced: motion.reduced, onUse: it => { track('look', { room: 'yard', item: it.label }); if (it.prop === 'gate' || it.prop === 'bluebox') return hop(it); if (it.kind === 'tracker') return tracker(); if (it.kind === 'evals') return dev().then(d => say(`${it.text || ''} ${d.evals ? `Last run, ${d.evals.at.slice(0, 10)} on ${d.evals.model}: ${d.evals.passed} of ${d.evals.total} checks passed.${d.evals.passed < d.evals.total ? ` Still failing: ${d.evals.cases.filter(c => !c.pass).map(c => c.name).join('; ')}.` : ''} The office PC has each one: npm run eval.` : 'No run is recorded for this build.'}`.trim())); return say(it.text || it.label).then(() => { if (it.url) window.open(it.url, '_blank', 'noopener'); }); } });
+decorateYard({ world, colliders, interactables, tx, tz, prop, tree: makeTree, reduced: motion.reduced, onUse: it => { track('look', { room: 'yard', item: it.label }); if (it.prop === 'gate') return useGate(it); if (it.prop === 'bluebox') return useBox(it); if (it.kind === 'tracker') return tracker(); if (it.kind === 'evals') return dev().then(d => say(`${it.text || ''} ${d.evals ? `Last run, ${d.evals.at.slice(0, 10)} on ${d.evals.model}: ${d.evals.passed} of ${d.evals.total} checks passed.${d.evals.passed < d.evals.total ? ` Still failing: ${d.evals.cases.filter(c => !c.pass).map(c => c.name).join('; ')}.` : ''} The office PC has each one: npm run eval.` : 'No run is recorded for this build.'}`.trim())); return say(it.text || it.label).then(() => { if (it.url) window.open(it.url, '_blank', 'noopener'); }); } });
 const shrine = initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, sound, track, skill, reduced: motion.reduced, teleport });
 function teleport(x, y, z) { player.position.set(x, y, z); py = y; vy = 0; }
-// Easter egg: nods to two shows he loves. The stone ring in the yard and the blue box in town lead to each other.
-async function hop(it) {
-  const o = OUTSIDE.items.find(x => x.prop === (it.prop === 'gate' ? 'bluebox' : 'gate'));
-  await say(it.text);
-  if (!o) return;
-  track('egg-' + it.prop); sound.secret();
-  await fade(() => teleport(tx(o.x) + Math.sin(o.ry || 0) * 1.5, 0, tz(o.z) + Math.cos(o.ry || 0) * 1.5)); // set down in front of the other one
-  it.prop === 'gate' ? skill('gate', 'Chevron Seven, Locked', 'You stepped through a ring and came out of a box.') : skill('box', 'Bigger on the Inside', 'You walked into a box and came out of a ring.');
+// Easter eggs: nods to two shows he loves. The stone ring in the yard opens on another world (src/alien.js). The blue box in town is
+// bigger on the inside (SHIP in content.js); the lever on its console moves it between the town and that world, and its door opens
+// wherever it stands. shortcut: the town's sky is put back as it was on arrival, so an hour change while away shows one phase late.
+const alien = new THREE.Group(); alien.visible = false; scene.add(alien);
+const ALIEN_SKY = new THREE.Color('#160a2a');
+let shipAt = 'town', townSky = null;
+function setMode(to) {
+  mode = to; world.visible = to === 'world'; room.visible = to === 'room'; alien.visible = to === 'alien';
+  if (to === 'alien' && !townSky) { townSky = [scene.background, scene.fog.color.getHex()]; scene.background = ALIEN_SKY; scene.fog.color.set('#2a0f3f'); }
+  if (to !== 'alien' && townSky) { scene.background = townSky[0]; scene.fog.color.setHex(townSky[1]); townSky = null; }
 }
+const land = (x, z) => { teleport(x, 0, z); facing = 'down'; camera.position.set(x, cam.y, z + cam.z); }; // set down, with the camera already there
+const townItem = kind => { const o = OUTSIDE.items.find(x => x.prop === kind); return o ? { x: tx(o.x) + Math.sin(o.ry || 0) * 1.5, z: tz(o.z) + Math.cos(o.ry || 0) * 1.5 } : { x: tx(SPAWN.x), z: tz(SPAWN.z) }; };
+function offworld() { sound.ambient('alien'); track('zone', { zone: 'alien' }); if (skill('offworld', 'Offworld', 'Another sky. The ring brought you here, or the box did.')) impact('OFFWORLD'); else toast('The other world. The ring and the box both go home.'); }
+async function useGate(it) {
+  await say(it.text); track('egg-gate'); sound.secret();
+  await fade(() => { setMode('alien'); land(ALIEN.gate.x + 1.5, ALIEN.gate.z); });
+  skill('gate', 'Chevron Seven, Locked', 'You stepped through the ring.'); offworld();
+}
+async function useBox(it) { if (it?.text) await say(it.text); shipAt = mode === 'alien' ? 'alien' : 'town'; track('egg-box'); return enter(SHIP); }
+async function pullLever(it) {
+  shipAt = shipAt === 'town' ? 'alien' : 'town'; track('egg-console', { to: shipAt }); sound.grind(); flash(); emote(player, '!!');
+  skill('console', 'Designated Driver', 'You flew a box. Leave by the door to see where.');
+  return say(`${it.text} You pull the big lever. The column rises and falls, the floor leans, and something outside wheezes and groans. ${shipAt === 'alien' ? 'The scanner shows a purple plain under the wrong sky.' : 'The scanner shows a small town, a house and an office.'} The door is behind you.`);
+}
+buildAlien({ group: alien, colliders: colliders.alien, interactables: interactables.alien, prop, say, onBox: () => useBox(),
+  onGate: async () => { await say('The ring home. Seven chevrons light, and the pool stands up.'); sound.secret(); await fade(() => { setMode('world'); const p = townItem('gate'); land(p.x, p.z); }); } });
 let wentOutside = false;
 for (const st of STICKERS) if (st.where === 'world') placeSticker(st, world, tx(st.x), tz(st.z));
 document.getElementById('stars').innerHTML = `&#9733; ${stickers.found.size}/${STICKERS.length}`;
@@ -273,7 +292,7 @@ function buildRoom(b) {
   room.clear();
   interactables.room.length = 0;
   const { w, d } = ROOM;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), toon({ map: plankTexture(w, d, ...(b.kind === 'office' ? ['#2a3140', '#232a37'] : b.kind === 'cafe' ? ['#6b4a3a', '#5e4033'] : ['#5a4a5e', '#4e3f52'])) }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), toon({ map: plankTexture(w, d, ...(b.kind === 'office' ? ['#2a3140', '#232a37'] : b.kind === 'cafe' ? ['#6b4a3a', '#5e4033'] : b.kind === 'ship' ? ['#17454f', '#123a43'] : ['#5a4a5e', '#4e3f52'])) }));
   floor.rotation.x = -Math.PI / 2;
   const wallMat = toon({ color: b.color });
   const back = box(w + 0.4, 3, 0.2, wallMat); back.position.set(0, 1.5, -d / 2 - 0.1);
@@ -374,6 +393,7 @@ async function useExhibit(it, b) {
     if (score >= 12 && skill('arcade', 'Good Hands', `${score} treats in thirty seconds. Mochi is impressed.`)) sound.fanfare();
     return toast(score >= 12 ? `${score} treats. That is a high score in this house.` : `${score} treats. Twelve gets you something.`);
   }
+  if (it.prop === 'console') return pullLever(it);
   if (it.kind === 'mirror') return say(reflection());
   if (it.kind === 'record') { const on = sound.toggle(); document.getElementById('sfx').textContent = `sound: ${on ? 'on' : 'off'}`; return say(on ? 'The needle drops. Something slow and synthetic fills the room; it changes when you change rooms.' : 'Needle up. The house goes quiet.'); }
   if (it.kind === 'book') return say(TESTIMONIALS.length ? TESTIMONIALS.map(t => `"${t.quote}" — ${t.who}${t.project ? `, ${t.project}` : ''}`).join('\n\n') : 'The guest book is blank so far. Leave an order at the counter and be the first page.');
@@ -444,6 +464,7 @@ async function tour({ auto = false, inv = null } = {}) {
   if (tourCam || busy || overlayOpen()) return;
   localStorage.toured = '1';
   if (mode === 'room') await exit();
+  if (mode === 'alien') setMode('world'); // the tour is of the town
   busy = true; track('tour-start', { auto });
   const cap = document.getElementById('caption'), capText = cap.querySelector('p'), plainLink = document.getElementById('plain'), still = motion.reduced, saved = player.position.clone();
   let cancelled = false;
@@ -655,10 +676,11 @@ async function enter(b) {
   flash(); sound.door(); sound.ambient(b.id); py = 0; vy = 0;
   preload(BUILDINGS.flatMap(x => (x.decor || []).map(d => d.model)));
   await Promise.race([roomAssets(), new Promise(r => setTimeout(r, 5000))]); // usually already there; a slow connection gets five seconds
-  await fade(() => { buildRoom(b); world.visible = false; room.visible = true; mode = 'room'; facing = 'up'; titleCard(b.name, b.neon); });
+  await fade(() => { buildRoom(b); setMode('room'); facing = 'up'; titleCard(b.name, b.neon); });
   gsap.to(cam, { y: 6.5, z: 6.5, duration: 0.8 });
   busy = false;
   const s = ownerStatus();
+  if (b === SHIP) return void skill('box', 'Bigger on the Inside', 'It always is.');
   if (commentary && b.commentary) await say(`[commentary] ${b.commentary}`);
   if (s.room === b.id) { emote(player, '!'); talk(b); }
   else toast(`${OWNER} isn't here. It's ${s.clock} his time; he's ${s.doing}.`);
@@ -667,19 +689,22 @@ async function enter(b) {
 async function fastTravel(i) {
   const d = doors[i]; if (!d || busy || overlayOpen()) return;
   if (mode === 'room') await exit();
+  if (mode === 'alien') setMode('world');
   player.position.set(d.x, 0, d.z + 0.8); track('fast-travel', { room: d.b.id });
   enter(d.b);
 }
 async function exit() {
   busy = true;
   track('exit', { room: current.id, seconds: Math.round((Date.now() - enteredAt) / 1000) });
-  const d = doors.find(x => x.b === current);
+  const away = current === SHIP && shipAt === 'alien'; // the box's door opens wherever the box stands
+  const d = current === SHIP ? (away ? { x: ALIEN.box.x, z: ALIEN.box.z + 0.7 } : (p => ({ x: p.x, z: p.z - 0.8 }))(townItem('bluebox'))) : doors.find(x => x.b === current);
   if (npc) clearEmote(npc);
   if (cat) clearEmote(cat);
   sound.door();
-  await fade(() => { world.visible = true; room.visible = false; mode = 'world'; npc = null; cat = null; player.position.set(d.x, 0, d.z + 0.8); facing = 'down'; });
+  await fade(() => { setMode(away ? 'alien' : 'world'); npc = null; cat = null; player.position.set(d.x, 0, d.z + 0.8); facing = 'down'; });
   gsap.to(cam, { y: 8, z: 8, duration: 0.8 });
   busy = false; current = null;
+  if (away) offworld();
 }
 
 // --- input ---
@@ -784,6 +809,7 @@ function tick() {
   if (vy > 0 && mode === 'world' && blocks.solid(player.position.x, player.position.z, py)) { py -= vy * dt; vy = 0; } // bumped his head
   if (py <= floorY) { if (!grounded && vy < -6) { dust(player.position.x, player.position.z); sound.land(); } py = floorY; vy = 0; grounded = true; } else grounded = false;
   player.position.y = py;
+  if (mode === 'alien') { const r = Math.hypot(player.position.x, player.position.z); if (r > ALIEN.radius) { player.position.x *= ALIEN.radius / r; player.position.z *= ALIEN.radius / r; } }
   if (mode === 'world') {
     player.position.x = THREE.MathUtils.clamp(player.position.x, -COLS / 2 - M + 0.4, COLS / 2 + M - 0.4);
     player.position.z = THREE.MathUtils.clamp(player.position.z, -ROWS / 2 - M + 0.4, ROWS / 2 + M - 0.4);
@@ -805,7 +831,7 @@ function tick() {
   updateNpc(dt);
   shadow.position.set(player.position.x, floorY + 0.01, player.position.z);
   updateCat(dt); updatePal(dt);
-  presence.update(dt, { x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2), room: mode === 'world' ? (blocks.isOutside(player.position) ? 'yard' : 'world') : current?.id, facing, moving, kind: visitorKind() });
+  presence.update(dt, { x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2), room: mode === 'world' ? (blocks.isOutside(player.position) ? 'yard' : 'world') : mode === 'alien' ? 'alien' : current?.id, facing, moving, kind: visitorKind() });
   let bots = visitorKind() === 'agent' ? 1 : 0;
   for (const g of presence.ghosts.values()) {
     if (g.userData.target?.kind === 'agent') { bots++; if (!g.userData.tag) { const tag = new THREE.Mesh(emoteGeo, new THREE.MeshBasicMaterial({ map: emoteTexture('BOT'), transparent: true, depthTest: false })); tag.scale.setScalar(0.8); tag.position.y = 2; g.add(tag); g.userData.tag = tag; } }

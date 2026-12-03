@@ -41,7 +41,7 @@ export const sound = {
   ambient(z) {
     if (z === zone) return; zone = z;
     if (!on) return; ensure(); stopAmbient();
-    const root = { world: 55, house: 49, office: 41.2, cafe: 61.74, yard: 36.71 }[z] || 55;
+    const root = { world: 55, house: 49, office: 41.2, cafe: 61.74, yard: 36.71, ship: 34.65, alien: 46.25 }[z] || 55;
     amb = [[0, 'sawtooth', 1], [7, 'triangle', 1], [12, 'triangle', 2], ...(localStorage.egg_bass ? [[0, 'square', 2]] : [])].map( // the bass line is earned at the bass in the house
      ([semi, type, oct], i) => {
       const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
