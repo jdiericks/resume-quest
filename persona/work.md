@@ -85,7 +85,7 @@ Also: Tailwind, Vite, Playwright, Pinia, Payload CMS, GraphQL, Docker, AWS, CI/C
 MCP servers, Supabase, Neon, Drizzle, Stripe, Railway (a dozen-plus services running there).
 
 ## This game
-jonluke.dev's successor: a Paper-Mario-style town built with Three.js and GSAP, procedurally drawn
+jonluke.dev's successor: a small video game, a town you walk around, built with Three.js and GSAP, procedurally drawn
 pixel art, an Express server on Railway with Postgres, Claude through the Vercel AI SDK, Jev
 (TypeSafe AI) for typed decisions about visitors, Firecrawl for research, and a per-visitor sandbox
 concierge. The one NPC is Jon-Luke, keeping his real hours.
