@@ -1,6 +1,36 @@
 {
- "at": "2026-12-03T21:17:25.026Z",
+ "at": "2026-12-03T21:34:24.062Z",
  "git": [
+  {
+   "hash": "d2b7bc6",
+   "date": "2026-12-03",
+   "subject": "The blue box is bigger on the inside, and its console and the stone ring lead to another world"
+  },
+  {
+   "hash": "959d07b",
+   "date": "2026-12-03",
+   "subject": "A stone ring in the west yard and a blue box in town that lead to each other"
+  },
+  {
+   "hash": "33dd970",
+   "date": "2026-12-03",
+   "subject": "No comparison to another game in the README, the build post or the code"
+  },
+  {
+   "hash": "fd55de2",
+   "date": "2026-12-03",
+   "subject": "Call it a small video game, with no comparison to another game"
+  },
+  {
+   "hash": "571898a",
+   "date": "2026-12-03",
+   "subject": "A blog page at /blog, linked from the name card, the posts and the plain resume"
+  },
+  {
+   "hash": "5806d8e",
+   "date": "2026-12-03",
+   "subject": "Snapshot before deploy"
+  },
   {
    "hash": "ffe8b6d",
    "date": "2026-12-03",
@@ -26,7 +56,7 @@
   "total": 16,
   "pass": 16,
   "fail": 0,
-  "ms": 705,
+  "ms": 718,
   "names": [
    {
     "ok": true,
