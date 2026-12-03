@@ -258,6 +258,18 @@ on top and the emphasized projects first, and a twin who knows the name, company
 answers "why you" from the letter without ever mentioning the link. Add an entry, restart, send the
 URL. Slugs are `[a-z0-9-]`, unknown slugs fall back to the normal visit.
 
+## Security notes
+
+- Every response carries `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, a short `Referrer-Policy`, and HSTS in production.
+- The WebSocket takes messages of 2 KB at most and 500 connections, ignores anything that is not an object, and handles socket
+  errors; before that, one malformed message could end the process.
+- Limits by address: 300 cookie-less API calls an hour (each would mint a visitor), 240 block changes a minute, and ten wrong
+  guesses at a personal link's name an hour, after which every name gets the ordinary site.
+- A link marked `"sample": true` in `invites.json` is dropped in production.
+- Everything a visitor can send is escaped where the admin page prints it, and Markdown links cannot break out of their attribute.
+- Not done: no Content-Security-Policy (the admin page and the game both use inline handlers), and `npm audit` reports a moderate
+  `minimatch` issue inside the concierge's bash sandbox that has no non-breaking fix yet.
+
 ## Easter eggs (spoilers)
 
 None of them is mentioned in the tour or the plain page. The twin is told to admit only that the town has secrets.

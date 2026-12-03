@@ -44,7 +44,7 @@ const nav = tab => { $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => 
 const closeDrawer = () => drawer.classList.remove('open');
 const openDrawer = html => { drawer.innerHTML = `<div class="row"><div class="grow"></div><button onclick="closeDrawer()">close</button></div>` + html; drawer.classList.add('open'); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
-const tags = r => [r.type && `<span class="tag t">${esc(r.type)}</span>`, r.link && `<span class="tag y">${esc(r.link)}</span>`, r.wrote && '<span class="tag p">wrote</span>', ...(r.eggs || []).map(e => `<span class="tag g">${e}</span>`), r.outside && '<span class="tag">past the wall</span>', r.bot && '<span class="tag">bot</span>'].filter(Boolean).join('');
+const tags = r => [r.type && `<span class="tag t">${esc(r.type)}</span>`, r.link && `<span class="tag y">${esc(r.link)}</span>`, r.wrote && '<span class="tag p">wrote</span>', ...(r.eggs || []).map(e => `<span class="tag g">${esc(e)}</span>`), r.outside && '<span class="tag">past the wall</span>', r.bot && '<span class="tag">bot</span>'].filter(Boolean).join('');
 
 const V = {
   async overview() {
@@ -99,7 +99,7 @@ const V = {
 };
 function filterV() {
   const q = ($('#q')?.value || '').toLowerCase(), rows = window.rows.filter(r => !q || [r.name, r.city, r.country, r.type, r.link, ...(r.eggs || [])].join(' ').toLowerCase().includes(q));
-  $('#vt').innerHTML = `<tr><th>last seen</th><th>who</th><th>where</th><th></th><th>rooms</th><th>events</th><th>chat</th></tr>` + rows.slice(0, 400).map(r => `<tr class="click" onclick="visitor('${r.id}')"><td class="mute">${ago(r.last)}</td><td>${esc(r.name || '—')}</td><td>${esc([r.city, r.country].filter(Boolean).join(', '))}</td><td>${tags(r)}</td><td>${r.rooms.join(' ')}</td><td>${r.events}</td><td>${r.turns}</td></tr>`).join('');
+  $('#vt').innerHTML = `<tr><th>last seen</th><th>who</th><th>where</th><th></th><th>rooms</th><th>events</th><th>chat</th></tr>` + rows.slice(0, 400).map(r => `<tr class="click" onclick="visitor('${r.id}')"><td class="mute">${ago(r.last)}</td><td>${esc(r.name || '—')}</td><td>${esc([r.city, r.country].filter(Boolean).join(', '))}</td><td>${tags(r)}</td><td>${esc(r.rooms.join(' '))}</td><td>${r.events}</td><td>${r.turns}</td></tr>`).join('');
 }
 async function visitor(id) {
   try {

@@ -2,6 +2,7 @@ import express from 'express';
 import { WebSocketServer } from 'ws';
 import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
+import { isIP } from 'node:net';
 import { generateText, streamText, toTextStream, tool, isStepCount } from 'ai';
 import { z } from 'zod';
 import { OWNER, OWNER_FULL, SITE, GITHUB_USER, OWNER_GEO, COLS, ROWS, OUTSIDE, BLOCK_TYPES, SHRINE, BUILDINGS, PROJECTS, STACK, ownerStatus, applyContent, noTodo, CONTACT, TESTIMONIALS } from './src/content.js';
@@ -23,14 +24,25 @@ const persona = () => noTodo(Object.values(personaFiles()).join('\n\n')); // wha
 const TOWN = BUILDINGS;
 // Links that change the visit: ?from=<source> and ?for=<person or application>. Read once at boot.
 const INVITES = JSON.parse(readFileSync('invites.json', 'utf8'));
+// A sample link is for development and the evals. Live, it would be an application page that anyone who has read the repository could open.
+if (process.env.NODE_ENV === 'production') for (const [slug, inv] of Object.entries(INVITES.for || {})) if (inv.sample) delete INVITES.for[slug];
 const FILE_INVITES = new Set(['for', 'sources'].flatMap(k => Object.keys(INVITES[k] || {}).map(slug => `${k}/${slug}`)));
 for (const r of await store.invites()) (INVITES[r.kind] ??= {})[r.slug] = r.data; // links made in /admin; they win over the file
 const ANSWERS = await store.answers(); // what the owner answered in /admin; part of the twin's knowledge from then on
 const SLUG = /^[a-z0-9-]{1,40}$/;
 const inviteFor = (kind, slug) => (SLUG.test(slug || '') && INVITES[kind]?.[slug]) ? { kind, slug, ...INVITES[kind][slug] } : null;
+// A personal link can carry a company, a role and a letter, so its name must not be guessable by trying: after ten wrong names in
+// an hour an address gets the ordinary site for every name. Right names are never counted, so the person invited is never shut out.
+const personalFor = req => {
+  if (!req.query.for) return null;
+  const inv = hit.count(`for:${req.ip}`, 3600e3) < 10 ? inviteFor('for', req.query.for) : null;
+  if (!inv) hit(`for:${req.ip}`, Infinity, 3600e3);
+  return inv;
+};
 
 const app = express();
 app.set('trust proxy', true);
+app.disable('x-powered-by');
 // Set CANONICAL_HOST (jonluke.dev, or www.jonluke.dev) once DNS points here: the Railway address and the other of www/apex then redirect to it.
 const HOME = process.env.CANONICAL_HOST;
 if (HOME) app.use((req, res, next) => { const h = req.hostname; return h !== HOME && (h.endsWith('.up.railway.app') || h === 'www.' + HOME || 'www.' + h === HOME) ? res.redirect(301, `https://${HOME}${req.originalUrl}`) : next(); });
@@ -42,6 +54,8 @@ app.get('/healthz', (_, res) => res.send('ok'));
 // Visitor identity. The cookie is set on the page itself, so the burst of API calls on first load all share one id.
 // Profiles exist for /api only, are created in memory, and reach the database the first time a route saves them.
 const PROD = process.env.NODE_ENV === 'production';
+// On every response: no content sniffing, no framing by other sites, a short referrer, and https only once seen over https.
+app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}) }); next(); });
 const VID = /(?:^|;\s*)vid=([0-9a-f-]{36})(?:;|$)/;
 const cookie = id => `vid=${id}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly${PROD ? '; Secure' : ''}`;
 app.use((req, res, next) => { if (req.method === 'GET' && (req.path === '/' || req.path === '/plain') && !VID.test(req.headers.cookie || '')) res.setHeader('Set-Cookie', cookie(randomUUID())); next(); });
@@ -58,7 +72,10 @@ function profileFor(id, req) {
 }
 app.use('/api', async (req, res, next) => {
   let id = VID.exec(req.headers.cookie || '')?.[1];
-  if (!id) { id = randomUUID(); res.setHeader('Set-Cookie', cookie(id)); }
+  if (!id) { // the page sets the cookie before any call, so this is a script or a browser with cookies off: cap the visitors one address can mint
+    if (!hit(`new:${req.ip}`, 300, HOUR)) return res.status(429).json({ error: 'too many new visitors from this address; try again in an hour' });
+    id = randomUUID(); res.setHeader('Set-Cookie', cookie(id));
+  }
   req.profile = await profileFor(id, req);
   next();
 });
@@ -101,7 +118,7 @@ app.post('/api/name', async (req, res) => {
 });
 // Binds the link's invite to this visitor and returns what the client may show.
 app.get('/api/invite', async (req, res) => {
-  const inv = inviteFor('for', req.query.for) || inviteFor('sources', req.query.from);
+  const inv = personalFor(req) || inviteFor('sources', req.query.from);
   if (inv) {
     const p = req.profile, first = !p.events.some(e => e.type === 'invite' && e.data.slug === inv.slug);
     p.invite = { kind: inv.kind, slug: inv.slug }; p.events.push({ t: Date.now(), type: 'invite', data: { kind: inv.kind, slug: inv.slug } }); await save(p);
@@ -132,7 +149,7 @@ const RESUME_FILE = (() => { try { return readFileSync('resume.md', 'utf8'); } c
 const resume = () => ({ headline: CONTENT.resume?.headline || RESUME_HEADLINE, contact: CONTENT.resume?.contact || RESUME_CONTACT, saved: !!CONTENT.resume,
   body: CONTENT.resume?.body || RESUME_FILE || ['identity.md', 'work.md', 'working-together.md', 'faq.md'].map(f => personaFiles()[f] || '').join('\n\n') });
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const base = req => `${req.protocol}://${req.get('host')}`;
+const base = req => HOME ? `https://${HOME}` : `${req.protocol}://${req.get('host')}`; // the configured address when there is one, never a Host header someone made up
 const DESCRIPTION = `${OWNER_FULL}: software engineer and founder of Goodform. AI agents, MCP servers, and the platforms client sites run on.`;
 // Search engines and assistants: who he is, what this site is, what he built. One graph, the same on / and /plain.
 const jsonLd = b => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
@@ -201,7 +218,7 @@ app.get('/privacy-policy', (_, res) => res.redirect(301, '/privacy')); // the ol
 app.get('/resume.md', (req, res) => res.type('text/markdown').send(resumeMd(base(req))));
 // The same resume as a file to attach or upload. ?for=<slug> gives the version tailored to that application.
 app.get('/resume.pdf', (req, res) => {
-  const inv = inviteFor('for', req.query.for), b = base(req), order = [...(inv?.emphasize || []), ...PROJECTS.map(p => p.id)];
+  const inv = personalFor(req), b = base(req), order = [...(inv?.emphasize || []), ...PROJECTS.map(p => p.id)];
   const projects = [...new Set(order)].map(id => PROJECTS.find(p => p.id === id)).filter(Boolean);
   const projBlocks = p => [{ text: `${p.name}${p.url ? `  (${p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')})` : ''}`, bold: true, before: 6 }, { text: noTodo(p.text), before: 1 }];
   const pdf = textPdf([{ text: OWNER_FULL, size: 21, bold: true }, { text: headlineFor(inv), before: 4 }, { text: noTodo(resume().contact), size: 9.5, before: 2 },
@@ -232,7 +249,7 @@ app.get('/sitemap.xml', (req, res) => { const b = base(req); res.type('applicati
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\nSitemap: ${base(req)}/sitemap.xml\n`));
 
 app.get('/plain', (req, res) => {
-  const inv = inviteFor('for', req.query.for) || inviteFor('sources', req.query.from);
+  const inv = personalFor(req) || inviteFor('sources', req.query.from);
   if (!inv) return res.type('html').send(plain(base(req)));
   const order = [...(inv.emphasize || []), ...PROJECTS.map(p => p.id)];
   const projects = [...new Set(order)].map(id => PROJECTS.find(p => p.id === id)).filter(Boolean);
@@ -279,6 +296,7 @@ const BLOCK_RULES = { cols: COLS, rows: ROWS, margin: OUTSIDE.margin, types: BLO
 app.get('/api/blocks', async (_, res) => res.json((await store.blocks()).map(({ x, y, z, type }) => ({ x, y, z, type }))));
 app.post('/api/blocks', async (req, res) => {
   const b = req.body || {}, p = req.profile;
+  if (!hit(`b:${req.ip}`, 240, MIN)) return res.status(429).json({ error: 'slow down, builder' });
   if (!validBlock(b, BLOCK_RULES) || !b.type) return res.status(400).json({ error: 'not a place you can build' });
   const now = Date.now();
   p.blockTimes = (p.blockTimes || []).filter(t => now - t < 10e3);
@@ -294,6 +312,7 @@ app.post('/api/blocks', async (req, res) => {
 });
 app.delete('/api/blocks', async (req, res) => {
   const b = req.body || {};
+  if (!hit(`b:${req.ip}`, 240, MIN)) return res.status(429).json({ error: 'slow down' });
   if (!validBlock(b, BLOCK_RULES)) return res.status(400).json({ error: 'nothing to remove there' });
   const removed = await store.delBlock(b);
   if (removed) { broadcast({ t: 'block', op: 'del', x: b.x, y: b.y, z: b.z }, req.profile.id); req.profile.events.push({ t: Date.now(), type: 'block-remove', data: {} }); await save(req.profile); }
@@ -319,7 +338,7 @@ async function ensureGeo(p, ip) {
   if (p.geo !== null) return;
   try {
     // from localhost there is no public IP, so ip-api answers with the server's own location
-    const r = await fetch(`http://ip-api.com/json/${isPrivateIp(ip) ? '' : ip}?fields=status,city,regionName,country,lat,lon,timezone`);
+    const r = await fetch(`http://ip-api.com/json/${isPrivateIp(ip) || !isIP(ip) ? '' : ip}?fields=status,city,regionName,country,lat,lon,timezone`);
     const j = await r.json();
     p.geo = j.status === 'success' ? j : false;
   } catch { p.geo = false; }
@@ -479,7 +498,7 @@ if (PROD) {
   // The page itself, with a link preview that matches the link: absolute image URL, and a personal title for ?for= links.
   const INDEX = readFileSync('dist/index.html', 'utf8'), attr = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   app.get('/', (req, res) => {
-    const inv = inviteFor('for', req.query.for);
+    const inv = personalFor(req);
     const b = base(req);
     let html = INDEX.replace('content="/og.png"', `content="${b}/og.png"`)
       .replace('</head>', `<link rel="canonical" href="${b}/"><meta property="og:url" content="${b}/">${inv ? '<meta name="robots" content="noindex">' : ''}${jsonLd(b)}</head>`)
@@ -500,11 +519,12 @@ const port = process.env.PORT || 3000;
 const server = app.listen(port, () => console.log(`portfolio quest on http://localhost:${port} (${store.kind}, persona ${Math.round(persona().length / 1024)} KB)`));
 
 // Presence: every open tab is a ghost in town. Positions only, no names, nothing stored.
-const wss = new WebSocketServer({ server, path: '/ws' });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2048 }); // a position update is under 200 bytes
 const peers = new Map(); // ws -> { id, last }
 function broadcast(msg, exceptId) { const data = JSON.stringify(msg); for (const [ws, p] of peers) if (p.id !== exceptId && ws.readyState === 1) ws.send(data); }
 wss.on('connection', (ws, req) => {
-  const id = (/(?:^|;\s*)vid=([\w-]+)/.exec(req.headers.cookie || '')?.[1] || randomUUID()).slice(0, 8) + Math.random().toString(36).slice(2, 5);
+  if (peers.size >= 500) return ws.close(1013, 'the town is full');
+  const id = randomUUID().slice(0, 11); // random: other visitors see this id, so it must say nothing about the visitor's cookie
   peers.set(ws, { id, last: 0, n: 0 });
   ws.send(JSON.stringify({ t: 'hello', id, count: peers.size }));
   broadcast({ t: 'count', count: peers.size });
@@ -512,8 +532,10 @@ wss.on('connection', (ws, req) => {
     const p = peers.get(ws), now = Date.now();
     if (now - p.last < 1000) { if (++p.n > 25) return; } else { p.last = now; p.n = 0; }
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return; // "null" is valid JSON, and reading a field of it would take the whole server down
     if (m.t === 'pos' && Number.isFinite(m.x) && Number.isFinite(m.z)) broadcast({ t: 'peer', id, x: +m.x.toFixed(2), z: +m.z.toFixed(2), room: clean(m.room, 12), facing: clean(m.facing, 5), moving: !!m.moving, kind: clean(m.kind, 8) }, id);
     else if (m.t === 'wave') broadcast({ t: 'wave', id }, id);
   });
+  ws.on('error', () => {}); // an oversized or malformed frame: ws closes the socket itself; unheard, the error would end the process
   ws.on('close', () => { peers.delete(ws); broadcast({ t: 'bye', id }); broadcast({ t: 'count', count: peers.size }); });
 });

@@ -62,6 +62,7 @@ test('markdown helper renders headings, lists, links and strips TODOs', () => {
   assert.match(h, /<ul>\n<li>one<\/li>\n<li>two with <a href="https:\/\/x.io\/a">/);
   assert.match(h, /<ol>\n<li>first<\/li>\n<\/ol>/);
   assert.ok(!mdToHtml('<script>').includes('<script>'));
+  assert.ok(!mdToHtml('[x](https://a.test/" onmouseover="alert(1))').includes('" onmouseover'), 'a link cannot break out of its attribute');
 });
 
 test('owner commutes for a few minutes after a schedule change', () => {
