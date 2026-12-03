@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { groundTexture, wallTexture, stripeTexture, doorTexture, plankTexture, neonSign, screenTexture, emoteTexture, skyTexture, toonGradient, sheetFor } from './pixel.js';
-import { say, ask, advance, cancel, dialogOpen, inputActive, overlayOpen, converse, prompt, toast, fade, lines, flash, motion, terminal, contactForm, strip, titleCard, impact, landing } from './dialog.js';
+import { say, ask, advance, cancel, dialogOpen, inputActive, overlayOpen, converse, prompt, toast, fade, lines, flash, motion, terminal, contactForm, strip, titleCard, impact, landing, skill } from './dialog.js';
+import { arcade } from './arcade.js';
 import { initAmbience } from './ambience.js';
 import { initQuest, visitorCard, stickers } from './quest.js';
 import { prop, decor, preload } from './props.js';
@@ -14,7 +15,9 @@ import { openDesktop } from './desktop.js';
 import { sound } from './sound.js';
 import { track, listeners, chat, setName, me, forget, invite, ask as shellAsk, sendContact } from './track.js';
 import { touch, initTouch } from './touch.js';
-import { OWNER, OWNER_FULL, COLS, ROWS, STREET, SPAWN, BUILDINGS, STICKERS, TESTIMONIALS, PROJECTS, STACK, STACK_JSON, OUTSIDE, VAULT_CODE, ownerStatus } from './content.js';
+import { OWNER, OWNER_FULL, COLS, ROWS, STREET, SPAWN, BUILDINGS, STICKERS, TESTIMONIALS, PROJECTS, STACK, STACK_JSON, OUTSIDE, VAULT_CODE, DIG, ownerStatus } from './content.js';
+// Easter egg, for whoever opens the console: where the source is, and where to start digging.
+console.log('%cRESUME QUEST%c\nReading the console? The source is at github.com/jdiericks/resume-quest.\nThe PC in the office has a terminal of its own. Start with: ls -a', 'font: 700 16px monospace; color: #ff4fa3', 'font: 12px monospace');
 const M = OUTSIDE.margin;
 const TOWN = BUILDINGS;
 
@@ -208,7 +211,7 @@ function checkStickers() {
     emote(player, '!'); flash(); track('sticker', { id, n });
     sound.pickup();
     toast(n === STICKERS.length ? 'All seven. Photo mode is gold now.' : `Sticker ${n} of ${STICKERS.length}.`);
-    if (n === STICKERS.length) { impact('GOLD!'); track('stickers-complete'); }
+    if (n === STICKERS.length) { impact('GOLD!'); track('stickers-complete'); skill('stickers', 'Collector', 'All seven stickers. Photo mode is gold.'); }
   }
 }
 
@@ -245,7 +248,7 @@ const blocks = initBlocks({ world, tx, tz, reduced: motion.reduced, onError: toa
   else if (what === 'hit') { track('wall-hit'); if (b.hits === 1) toast('It cracked. Two more.'); }
 } });
 decorateYard({ world, colliders, interactables, tx, tz, prop, tree: makeTree, reduced: motion.reduced, onUse: it => { track('look', { room: 'yard', item: it.label }); if (it.kind === 'tracker') return tracker(); if (it.kind === 'evals') return dev().then(d => say(`${it.text || ''} ${d.evals ? `Last run, ${d.evals.at.slice(0, 10)} on ${d.evals.model}: ${d.evals.passed} of ${d.evals.total} checks passed.${d.evals.passed < d.evals.total ? ` Still failing: ${d.evals.cases.filter(c => !c.pass).map(c => c.name).join('; ')}.` : ''} The office PC has each one: npm run eval.` : 'No run is recorded for this build.'}`.trim())); return say(it.text || it.label).then(() => { if (it.url) window.open(it.url, '_blank', 'noopener'); }); } });
-const shrine = initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, sound, track, reduced: motion.reduced,
+const shrine = initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, sound, track, skill, reduced: motion.reduced,
   teleport: (x, y, z) => { player.position.set(x, y, z); py = y; vy = 0; } });
 let wentOutside = false;
 for (const st of STICKERS) if (st.where === 'world') placeSticker(st, world, tx(st.x), tz(st.z));
@@ -292,13 +295,28 @@ function buildRoom(b) {
   cat = null;
   if (b.id === 'house') {
     cat = prop({ kind: 'dog' }, b, false); cat.position.set(-2, 0, 0.5); room.add(cat); // Mochi
-    cat.userData = { purr: 0 };
-    interactables.room.push({ pos: cat.position, label: 'pet Mochi', use: async () => { emote(cat, '♥'); sound.purr(); track('mochi'); return say(['Mochi leans into it. The good eye closes too; that is the highest honor he gives.', 'Tail going. Mochi has decided you are staff.', 'Mochi: black, one good eye, zero regrets. He approves of you.'][Math.floor(Math.random() * 3)]); } });
+    cat.userData = { purr: 0, pets: 0 };
+    interactables.room.push({ pos: cat.position, label: 'pet Mochi', use: async () => { emote(cat, '♥'); sound.purr(); track('mochi'); if (++cat.userData.pets === 5 && skill('mochi', "Mochi's Person", 'Five pets. He follows you outside now.')) { localStorage.egg_mochi = '1'; track('egg-mochi'); } return say(['Mochi leans into it. The good eye closes too; that is the highest honor he gives.', 'Tail going. Mochi has decided you are staff.', 'Mochi: black, one good eye, zero regrets. He approves of you.'][Math.floor(Math.random() * 3)]); } });
   }
   placeNpc(b);
   player.position.set(0, 0, d / 2 - 1.3);
 }
 let cat = null;
+// Easter egg: once petted five times, Mochi comes along outside. Near his spot in the south yard he runs ahead and digs.
+let pal = null, bone = null;
+function updatePal(dt) {
+  if (!localStorage.egg_mochi || mode !== 'world') return;
+  if (!pal) { pal = prop({ kind: 'dog' }, null, false); pal.position.copy(player.position); world.add(pal); }
+  pal.visible = py > -1; // he waits at the hole
+  const dig = { x: tx(DIG.x), z: tz(DIG.z) }, digging = !localStorage.egg_dig && Math.hypot(player.position.x - dig.x, player.position.z - dig.z) < 5;
+  const to = digging ? dig : player.position, dx = to.x - pal.position.x, dz = to.z - pal.position.z, d = Math.hypot(dx, dz), gap = digging ? 0.15 : 1.2;
+  if (d > gap + 0.2) { const st = Math.min(d - gap, (digging ? 4.5 : 3.2) * dt); pal.position.x += dx / d * st; pal.position.z += dz / d * st; pal.rotation.y = Math.atan2(dx, dz); }
+  else if (digging) {
+    localStorage.egg_dig = '1'; track('egg-dig'); for (let i = 0; i < 3; i++) dust(dig.x, dig.z); sound.crack(); emote(pal, '!!');
+    skill('dig', 'Good Nose', 'Mochi dug something up. He keeps the bone.'); toast('Mochi digs up a bone and, under it, a floppy disk labelled "this site, v1". He keeps the bone.');
+  }
+  if (localStorage.egg_dig && !bone) { bone = box(0.34, 0.1, 0.1, toon({ color: '#f4efe6' })); bone.position.set(dig.x + 0.4, 0.06, dig.z + 0.2); bone.rotation.y = 0.6; world.add(bone); }
+}
 function updateCat(dt) {
   if (!cat || mode !== 'room') return;
   const dx = player.position.x - cat.position.x, dz = player.position.z - cat.position.z, d = Math.hypot(dx, dz);
@@ -340,6 +358,13 @@ async function useExhibit(it, b) {
   if (it.kind === 'form') return orderForm();
   if (it.kind === 'tracker') return tracker();
   if (it.kind === 'interview') return interview();
+  if (it.prop === 'tv') { // Easter egg: the console plays FETCH
+    await say(`${it.text} Player two is free. Thirty seconds: catch the gold treats, dodge the pink bugs.`);
+    const score = await arcade(); track('arcade', { score });
+    if (score == null) return;
+    if (score >= 12 && skill('arcade', 'Good Hands', `${score} treats in thirty seconds. Mochi is impressed.`)) sound.fanfare();
+    return toast(score >= 12 ? `${score} treats. That is a high score in this house.` : `${score} treats. Twelve gets you something.`);
+  }
   if (it.kind === 'mirror') return say(reflection());
   if (it.kind === 'record') { const on = sound.toggle(); document.getElementById('sfx').textContent = `sound: ${on ? 'on' : 'off'}`; return say(on ? 'The needle drops. Something slow and synthetic fills the room; it changes when you change rooms.' : 'Needle up. The house goes quiet.'); }
   if (it.kind === 'book') return say(TESTIMONIALS.length ? TESTIMONIALS.map(t => `"${t.quote}" — ${t.who}${t.project ? `, ${t.project}` : ''}`).join('\n\n') : 'The guest book is blank so far. Leave an order at the counter and be the first page.');
@@ -441,9 +466,7 @@ async function tour({ auto = false, inv = null } = {}) {
   await stage(`The office: my work. ${lead.length ? `Start with ${lead.length > 1 ? `${lead.slice(0, -1).join(', ')} and ${lead.at(-1)}` : lead[0]}, under the stars. ` : ''}${PROJECTS.length} projects in all, each with the problem, the build and the result. The PC opens a desktop with all of it.`, [outside(office), goIn(office.b), inside]);
   await stage(hiring ? 'The cafe: where you reach me. Leave a note at the counter and I answer within 24 hours.' : 'The cafe: where you reach me. Leave a message at the counter or take the five-question interview. I answer within 24 hours.', [outside(cafe), goIn(cafe.b), inside]);
   if (!hiring) await stage('Past the wall is how this site was built. Break through if you are curious.', [pan({ x: -8, y: 12, z: 10, lx: 0, ly: 1, lz: -4 }, { x: 4, y: 7, z: tz(-1) + 3, lx: 4, ly: 0.5, lz: tz(-1) - 5 }, 5)]);
-  if (!hiring) menu(true); plainLink.classList.add('pulse');
-  await stage(hiring ? 'In a hurry? The resume button at the top right stays there the whole visit: the same facts on one page, and a PDF.' : `In a hurry? The menu at the top right${onTouch ? '' : ', or M,'} has "resume, no game": the same facts on one page. It is right here too.`, [pan({ x: 0, y: 10, z: 17, lx: 0, ly: 1, lz: 0 }, { x: 0, y: 12, z: 20 }, 4)], true);
-  plainLink.classList.remove('pulse'); menu(false);
+  await stage('In a hurry? The name card in the corner has my resume and my email the whole visit: the same facts on one page, and a PDF. It is right here too.', [pan({ x: 0, y: 10, z: 17, lx: 0, ly: 1, lz: 0 }, { x: 0, y: 12, z: 20 }, 4)], true);
   await goOut();
   cap.classList.remove('open'); tourCam = null; tourCancel = tourNext = null; busy = false;
   track('tour-end', { completed: !cancelled });
@@ -489,6 +512,10 @@ const CMDS = {
   'npm test': async () => { const s = (await dev()).snapshot, t = s?.tests; return t ? `> node --test test/*.test.js\n${t.names.map(n => `${n.ok ? '\u2714' : '\u2716'} ${n.name}`).join('\n')}\ntests ${t.total}  pass ${t.pass}  fail ${t.fail}  ${t.ms} ms  (run ${s.at.slice(0, 10)}, before this build went out)` : 'no test run was recorded for this build'; },
   'npm run eval': async () => { const e = (await dev()).evals; return e ? `> node evals/twin.js   (${e.model}, ${e.at.slice(0, 10)})\n${e.cases.map(c => `${c.pass ? '\u2714' : '\u2716'} ${c.name}${c.pass ? '' : `  <- ${c.why}`}`).join('\n')}\n${e.cases.filter(c => c.pass).length}/${e.cases.length} checks pass on the in-game ${OWNER}` : 'no eval run was recorded for this build'; },
   'railway status': async () => { const s = await (await fetch('/api/status')).json(); return `service: resume-quest  env: ${s.env}  commit: ${s.sha || 'dirty working tree'}\nuptime: ${s.uptime}s  node: ${s.node}  store: ${s.store}\nstatus: ● deployed (the lamp is green because you are reading this)`; },
+  'git blame': () => 'Every line: directed, tested and approved by Jon-Luke. The AI types fast; the blame is his.',
+  'rm -rf /': () => 'rm: the town is read-only. The wall, however, is not.',
+  vim: () => 'You are now in vim. Type exit; it works here, which is more than vim offers.',
+  'git push --force': () => 'remote: no.',
   clear: () => '\x1bc',
   exit: () => null,
 };
@@ -511,7 +538,7 @@ async function runShell(cmd) {
   }
   if (c === 'unlock') {
     if (arg.replace(/\s/g, '') !== VAULT_CODE.toLowerCase()) { track('vault-miss'); return arg ? 'unlock: wrong code. The vault laughs in binary.' : 'usage: unlock <code>'; }
-    localStorage.egg_terminal = '1'; cheats = true; track('egg-terminal'); flash(); emote(player, '!!'); sound.secret();
+    localStorage.egg_terminal = '1'; cheats = true; track('egg-terminal'); flash(); emote(player, '!!'); sound.secret(); skill('vault', 'Root Access', 'Moon boots on. The xray command works now.');
     return VAULT_TEXT;
   }
   if (c === 'sudo') { emote(player, '!!'); return `${name || 'visitor'} is not in the sudoers file. This incident will be reported. (It was already being reported. See: the tracker.)`; }
@@ -653,6 +680,15 @@ const interact = () => { if (dialogOpen()) return advance(); if (overlayOpen() |
 const build = () => { if (overlayOpen() || busy || mode !== 'world') return; if (py < -1) return toast('Nothing to build with down here.'); blocks.place(player.position, DIR[facing]).then(ok => { if (ok) { sound.place(); dust(player.position.x, player.position.z); track('block-place-local', { type: blocks.typeName }); } }); };
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
 let konami = [];
+// Easter egg: the bass. Keys 1 to 5 are its notes while you stand at it; the riff pencilled on the family photo adds a bass line to the
+// town's music. shortcut: keyboard only, so a phone cannot play it; give it on-screen strings if phone visitors ask.
+const RIFF = '13531';
+let plucked = '';
+function pluck(n) {
+  if (!sound.on) toast('Sound is off. The record player in this room turns it on.');
+  sound.pluck(+n); emote(player, '♪', { hold: 0.5 }); plucked = (plucked + n).slice(-RIFF.length);
+  if (plucked === RIFF && skill('bass', 'Low End', "You found the riff. The town's music has a bass line now.")) { localStorage.egg_bass = '1'; track('egg-bass'); sound.secret(); }
+}
 addEventListener('keydown', e => {
   lastInput = performance.now(); idleSaid = false;
   if (tourCancel) { if (e.key === 'Escape') { e.preventDefault(); tourCancel(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tourNext?.(); } return; } // Esc skips, Enter or space continues; nothing else moves it
@@ -660,13 +696,14 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && !menuEl.hidden) return menu(false);
   if (!inputActive() && !overlayOpen()) {
     konami = [...konami, e.key.toLowerCase()].slice(-KONAMI.length);
-    if (konami.join() === KONAMI.join()) { commentary = !commentary; konami = []; track('konami'); flash(); emote(player, '!!'); return toast(commentary ? "Director's commentary ON. Enter a building, or ask him how it's built." : "Director's commentary off."); }
+    if (konami.join() === KONAMI.join()) { commentary = !commentary; konami = []; track('konami'); flash(); emote(player, '!!'); skill('konami', "Director's Cut", 'Up, up, down, down. You know the rest.'); return toast(commentary ? "Director's commentary ON. Enter a building, or ask him how it's built." : "Director's commentary off."); }
     if (e.key === 'p' || e.key === 'P') return photo();
     if (e.key === 't' || e.key === 'T') { menu(false); return tour(); }
     if (e.key === 'm' || e.key === 'M') return menu();
     if (e.key === 'b' || e.key === 'B') return build();
     if (e.key === 'q' || e.key === 'Q') return toast(`Material: ${blocks.cycle()}`);
     if (e.key === 'v' || e.key === 'V') { presence.wave(); emote(player, 'o/'); return track('wave'); }
+    if (mode === 'room' && '12345'.includes(e.key) && nearest()?.label === 'bass guitar') return pluck(e.key);
     if (['1', '2', '3'].includes(e.key)) return fastTravel(+e.key - 1);
   }
   if (e.isTrusted) trustedInput = true;
@@ -700,6 +737,7 @@ const toScreen = v => { const p = v.clone().project(camera); return { x: (p.x + 
 // --- loop ---
 const clock = new THREE.Clock();
 const t0 = performance.now();
+let heading = 0, headingFor = '';
 let facing = 'down', anim = 0, steps = 0, dashes = 0, dashing = false, dustTimer = 0, py = 0, vy = 0, grounded = true;
 const jump = () => { if (overlayOpen() || busy || !grounded) return; vy = cheats ? 12.5 : JUMP; grounded = false; sound.jump(); track('jump'); };
 let paused = false;
@@ -717,11 +755,11 @@ function tick() {
   }
   const moving = !!(dx || dz);
   const wantDash = moving && (keys.has('shift') || Math.hypot(touch.x, touch.y) > 0.95);
-  if (wantDash !== dashing) { dashing = wantDash; lines(dashing ? 0.28 : 0, 0.2); if (!motion.reduced) gsap.to(camera, { fov: dashing ? 44 : 38, duration: 0.25, onUpdate: () => camera.updateProjectionMatrix() }); if (dashing && !dashes++) impact('DASH!'); }
+  if (wantDash !== dashing) { dashing = wantDash; lines(dashing ? (localStorage.egg_sword ? 0.6 : 0.28) : 0, 0.2); streaks.scale.setScalar(localStorage.egg_sword ? 1.7 : 1); if (!motion.reduced) gsap.to(camera, { fov: dashing ? 44 : 38, duration: 0.25, onUpdate: () => camera.updateProjectionMatrix() }); if (dashing && !dashes++) impact('DASH!'); }
   streaks.visible = dashing && !motion.reduced;
   if (moving) {
     const len = Math.max(1, Math.hypot(dx, dz)); dx /= len; dz /= len;
-    facing = facingOf(dx, dz);
+    facing = facingOf(dx, dz); heading = Math.atan2(dx, dz); headingFor = facing; // the model turns to the way it walks, diagonals included
     const speed = dashing ? DASH : WALK;
     const nx = player.position.x + dx * speed * dt, nz = player.position.z + dz * speed * dt;
     const solid = (x, z) => blocked(x, z) || (mode === 'world' && blocks.solid(x, z, py));
@@ -742,7 +780,7 @@ function tick() {
     player.position.z = THREE.MathUtils.clamp(player.position.z, -ROWS / 2 - M + 0.4, ROWS / 2 + M - 0.4);
   }
   sheet.offset.x = (FRAME[facing] + Math.floor(anim) % 2) / 6;
-  pose(player, { facing, moving, dashing, camera, dt });
+  pose(player, { facing, turn: headingFor === facing ? heading : undefined, moving, dashing, camera, dt }); // a door or the tour sets facing alone, and that wins
 
   if (!busy && mode === 'world') { const d = doors.find(d => py > -0.5 && py < 0.6 && Math.abs(player.position.x - d.x) < 0.45 && Math.abs(player.position.z - d.z) < 0.35); if (d) enter(d.b); }
   checkStickers(); updateWalker(); shrine.update(dt, mode === 'world');
@@ -757,7 +795,7 @@ function tick() {
   }
   updateNpc(dt);
   shadow.position.set(player.position.x, floorY + 0.01, player.position.z);
-  updateCat(dt);
+  updateCat(dt); updatePal(dt);
   presence.update(dt, { x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2), room: mode === 'world' ? (blocks.isOutside(player.position) ? 'yard' : 'world') : current?.id, facing, moving, kind: visitorKind() });
   let bots = visitorKind() === 'agent' ? 1 : 0;
   for (const g of presence.ghosts.values()) {
@@ -795,7 +833,7 @@ const ambience = initAmbience({ scene, hemi, sun, lamps, camera, reduced: motion
 ambience.apply(ownerStatus().hour);
 const quest = initQuest({ el: document.getElementById('quest'), onComplete: async type => {
   track('quest-complete', { type });
-  impact('CLEAR!');
+  impact('CLEAR!'); skill('quest-' + type, 'Completionist', 'Every box in the quest log is ticked.');
   await say(`Quest cleared. ${OWNER} would hand you a card for that, so here it is.`);
   visitorCard({ name, type, rooms: [...new Set(visited)], stickers: stickers.found.size, clock: ownerStatus().clock });
 } });
@@ -831,12 +869,9 @@ ready.then(() => arranged).then(inv => {
   const d = doors.find(x => x.b.id === inv.spawn);
   if (d && !d.locked) { player.position.set(d.x, 0, d.z + 1.2); facing = 'up'; camera.position.set(player.position.x, cam.y, player.position.z + cam.z); }
   document.getElementById('plain').href = `/plain?${inv.kind === 'for' ? 'for' : 'from'}=${inv.slug}`;
-  document.getElementById('plateResume').href = document.getElementById('plain').href;
   if (inv.role || inv.quest === 'hiring') {
     hiring = true;
     const board = BUILDINGS.find(b => b.id === 'cafe').items.find(i => i.prop === 'menu'); if (board) board.text = HIRING_MENU;
-    const rb = document.getElementById('resumeBtn'); rb.href = document.getElementById('plain').href; rb.hidden = false;
-    rb.onclick = e => { e.preventDefault(); track('plain-click').finally(() => { location.href = rb.href; }); };
   }
   if (inv.kind === 'for') return landing(inv).then(() => firstTour(inv)).then(() => say(`${controls} It's ${s0.clock} for me, so I'm ${s0.doing}. Come find me.`));
   return firstTour(inv).then(() => say(`${inv.intro} ${controls}`));

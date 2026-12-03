@@ -35,13 +35,15 @@ export const sound = {
   grind() { noise(0.6, 0.3, 160); tone({ type: 'triangle', f: 70, t: 0.6, g: 0.2, slide: -20 }); },
   secret() { [523, 659, 784, 1047, 880, 1109, 1319, 1568].forEach((f, i) => tone({ type: 'square', f, t: 0.12, g: 0.11, delay: i * 0.085 })); },
   fanfare() { [[392, 494, 587], [440, 554, 659], [494, 622, 740], [587, 740, 880, 1175]].forEach((ch, i) => ch.forEach(f => tone({ type: 'triangle', f, t: i === 3 ? 0.9 : 0.22, g: 0.1, delay: i * 0.24 }))); },
+  pluck(n) { tone({ type: 'triangle', f: [82.41, 98, 110, 123.47, 146.83][n - 1], t: 0.55, g: 0.4 }); }, // the bass: E G A B D
   purr() { tone({ type: 'triangle', f: 196, t: 0.25, g: 0.08, slide: 40 }); },
   // a slow three-voice pad per zone: world, house, office, cafe, yard
   ambient(z) {
     if (z === zone) return; zone = z;
     if (!on) return; ensure(); stopAmbient();
     const root = { world: 55, house: 49, office: 41.2, cafe: 61.74, yard: 36.71 }[z] || 55;
-    amb = [[0, 'sawtooth', 1], [7, 'triangle', 1], [12, 'triangle', 2]].map(([semi, type, oct], i) => {
+    amb = [[0, 'sawtooth', 1], [7, 'triangle', 1], [12, 'triangle', 2], ...(localStorage.egg_bass ? [[0, 'square', 2]] : [])].map( // the bass line is earned at the bass in the house
+     ([semi, type, oct], i) => {
       const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
       o.type = type; o.frequency.value = root * Math.pow(2, semi / 12) * oct; o.detune.value = (i - 1) * 7;
       lp.type = 'lowpass'; lp.frequency.value = z === 'yard' ? 320 : 520;

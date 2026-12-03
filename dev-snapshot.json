@@ -1,6 +1,11 @@
 {
- "at": "2026-12-03T20:48:36.181Z",
+ "at": "2026-12-03T21:09:37.719Z",
  "git": [
+  {
+   "hash": "0cdf4cb",
+   "date": "2026-12-03",
+   "subject": "Snapshot of the tests and log for the office PC"
+  },
   {
    "hash": "f3ae0af",
    "date": "2026-12-03",
@@ -8,10 +13,10 @@
   }
  ],
  "tests": {
-  "total": 15,
-  "pass": 15,
+  "total": 16,
+  "pass": 16,
   "fail": 0,
-  "ms": 657,
+  "ms": 693,
   "names": [
    {
     "ok": true,
@@ -72,6 +77,10 @@
    {
     "ok": true,
     "name": "the resume PDF is well formed and breaks across pages"
+   },
+   {
+    "ok": true,
+    "name": "arcade: catches score, bugs cost, the floor clears"
    }
   ]
  }

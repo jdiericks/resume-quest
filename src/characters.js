@@ -62,11 +62,11 @@ export function play(g, key) {
 }
 
 // Per frame: face a direction, flip or billboard the sprite, advance the mixer.
-export function pose(g, { facing, moving, dashing, camera, dt, lying = false, sitting = false }) {
+export function pose(g, { facing, turn, moving, dashing, camera, dt, lying = false, sitting = false }) { // turn: an exact angle, for walking diagonally; facing alone gives the four directions
   const u = g.userData;
   if (u.model) {
     u.mixer.update(dt);
-    const yaw = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[facing] ?? 0;
+    const yaw = turn ?? { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[facing] ?? 0;
     const laid = lying && u.clips.sleep; // a Lie clip already puts him on his back, head away from the camera
     g.rotation.set(lying && !laid ? Math.PI / 2 : 0, yaw, 0);
     if (lying) g.position.y = laid ? BED : 0.45;

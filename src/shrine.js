@@ -17,7 +17,7 @@ const FIRES = [['pink', '#ff4fa3', W, N + 9], ['green', '#39ff88', W + 3, N + 9]
 const DOORS = { a: [[W + 1, N + 8], [W + 2, N + 8]], b: [[W + 1, N + 3], [W + 2, N + 3]] };
 const PLATE = [W + 3, N + 4], CRATE_START = [W + 1, N + 6], ROOM_B = { x0: W, x1: W + 3, z0: N + 4, z1: N + 7 };
 
-export function initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, teleport, sound, track, reduced }) {
+export function initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, teleport, sound, track, skill, reduced }) {
   const S = SHRINE, state = JSON.parse(localStorage.shrine || '{}');
   const persist = () => { localStorage.shrine = JSON.stringify(state); };
   const solidAt = (x, z, r = 0.45) => colliders.under.push({ x0: tx(x) - r, x1: tx(x) + r, z0: tz(z) - r, z1: tz(z) + r });
@@ -123,8 +123,27 @@ export function initShrine({ scene, world, blocks, colliders, interactables, tx,
     if (state.chest) return say(`Empty now, except for the note. ${NOTE}`);
     state.chest = true; persist(); track('egg-shrine');
     reduced ? lid.rotation.x = -1.2 : gsap.to(lid.rotation, { x: -1.2, duration: 0.7, ease: 'back.out(1.6)' });
-    sound.fanfare(); impact('GOT IT!'); emote(player, '!!'); spawnFairy();
+    sound.fanfare(); impact('GOT IT!'); emote(player, '!!'); spawnFairy(); skill('chest', 'Dungeon Delver', 'Three chambers cleared. Byte comes with you.');
     await say(`Inside: a small light that wakes up, looks at you, and decides to stay. Her name is Byte. Under her, a note. ${NOTE}`);
+  } });
+
+  // chamber C, the east corner: a sword in a stone. Pulling it changes the visitor's class, and the dash gets stronger speed lines
+  // (main.js and quest.js read localStorage.egg_sword).
+  const stone = new THREE.Group(); stone.position.set(tx(W + 3), -D, tz(N + 1));
+  const boulder = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 0.8), toon({ color: '#5b5a6a' })); boulder.position.y = 0.2;
+  const sword = new THREE.Group(); sword.position.y = 0.4;
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.7, 0.03), glow('#dff6ff')); blade.position.y = 0.3;
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.08), toon({ color: '#d9a441' })); guard.position.y = 0.66;
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.22, 0.07), toon({ color: '#7a4a2a' })); grip.position.y = 0.8;
+  sword.add(blade, guard, grip); sword.visible = !localStorage.egg_sword; stone.add(boulder, sword); world.add(stone);
+  colliders.under.push({ x0: stone.position.x - 0.5, x1: stone.position.x + 0.5, z0: stone.position.z - 0.5, z1: stone.position.z + 0.5 });
+  interactables.under.push({ pos: stone.position, get label() { return localStorage.egg_sword ? 'an empty stone' : 'pull the sword'; }, use: async () => {
+    if (localStorage.egg_sword) return say('A stone with a slot in it. The sword is yours now; hold shift and run.');
+    localStorage.egg_sword = '1'; track('egg-sword');
+    reduced ? sword.visible = false : gsap.to(sword.position, { y: 1.6, duration: 0.6, ease: 'power2.in', onComplete: () => { sword.visible = false; } });
+    sound.fanfare(); impact('PULLED!'); emote(player, '!!');
+    skill('sword', 'Swordmaster', 'Class changed. Hold shift: your dash leaves speed lines now.');
+    await say('It comes out as if it had been waiting for someone to bother. No prophecy, no chosen one: you just walked further than most.');
   } });
 
   // Byte: a small light that follows whoever opened the chest

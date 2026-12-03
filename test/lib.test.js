@@ -140,3 +140,13 @@ test('the resume PDF is well formed and breaks across pages', async () => {
   assert.ok(+/\/Count (\d+)/.exec(pdf)[1] >= 2, 'long text makes a second page');
   assert.ok(pdf.includes("curly ' quote, an em dash - and \\(parentheses\\)"));
 });
+
+// the console's game: a treat caught is a point, a bug costs two, nothing goes below zero, and misses leave the screen
+test('arcade: catches score, bugs cost, the floor clears', async () => {
+  const { step } = await import('../src/arcade.js');
+  const s = { x: 100, dir: 0, score: 0, left: 30, spawn: 9, drops: [{ x: 100, y: 215, bug: false }, { x: 300, y: 239, bug: false }], rand: () => 0.5 };
+  step(s, 0.01, 320, 240); assert.equal(s.score, 1); assert.equal(s.drops.length, 1);
+  s.drops.push({ x: 100, y: 215, bug: true }); step(s, 0.01, 320, 240); assert.equal(s.score, 0);
+  step(s, 0.2, 320, 240); assert.equal(s.drops.length, 0);
+  s.dir = 1; for (let i = 0; i < 200; i++) step(s, 0.05, 320, 240); assert.ok(s.x <= 308 && s.left < 30);
+});

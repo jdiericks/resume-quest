@@ -31,7 +31,7 @@ export function initQuest({ el, onComplete }) {
   const render = () => {
     const q = QUESTS[type];
     const done = q.steps.map(([, t]) => !!t(ev));
-    el.innerHTML = `<b>QUEST LOG</b> <i>${q.title}</i>` + q.steps.map(([label], i) => `<div class="${done[i] ? 'done' : ''}">${done[i] ? '■' : '□'} ${label}</div>`).join('');
+    el.innerHTML = `<b>QUEST LOG</b> <i>${q.title}${localStorage.egg_sword ? ' · class: Swordmaster' : ''}</i>` + q.steps.map(([label], i) => `<div class="${done[i] ? 'done' : ''}">${done[i] ? '■' : '□'} ${label}</div>`).join('');
     if (!completed && done.every(Boolean)) { completed = true; onComplete(type); }
   };
   render();

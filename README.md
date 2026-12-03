@@ -26,13 +26,13 @@ also has "skip tour" (Esc) and "see the resume". A
 personal `?for=` link still shows its landing panel first, then the tour, greeting the person by name. After that the tour
 only runs from the menu or T. On phones the stick and small buttons hide while a bubble or panel is open.
 
-The resume link, the tour, motion and sound live in a menu: the small button at the top right, or M. Esc closes it. Toasts
+The tour, motion and sound live in a menu: the small button at the top right, or M. The name card at the bottom left (top left on a phone) has his name, email, resume and the privacy page for the whole visit. Esc closes it. Toasts
 (the "you still there?" line) are drawn above every other panel.
 
 ## Links for a role
 
 - **Hiring mode.** A personal link with a `role`, or a source marked `quest: hiring`, changes the visit: the tour is four stops,
-  a pink "resume" button stays at the top right, the cafe's board speaks to a hiring team, and the twin talks as a candidate,
+  the cafe's board speaks to a hiring team, and the twin talks as a candidate,
   not as someone selling engagements. The tailored `/plain` names the role.
 - **PDF.** `/resume.pdf` is written on request from the same content as `/plain` and `/resume.md` (`pdf.js`, no dependency);
   `?for=<slug>` gives the tailored one. Text only, Latin-1.
@@ -258,7 +258,7 @@ URL. Slugs are `[a-z0-9-]`, unknown slugs fall back to the normal visit.
 
 ## Easter eggs (spoilers)
 
-Neither is mentioned anywhere in the game, the tour, or the plain page. The twin is told to admit only that the town has secrets.
+None of them is mentioned in the tour or the plain page. The twin is told to admit only that the town has secrets.
 
 - **The vault** (office PC terminal). `ls -a` shows `.vault` and `.zsh_history`; the history says the code is "scratched where this
   site keeps its memory", which is the database tower in the north yard (`0xM0CH1`, `VAULT_CODE` in `src/content.js`).
@@ -273,7 +273,19 @@ Neither is mentioned anywhere in the game, the tour, or the plain page. The twin
   How it works: the block physics reaches below ground (`MINY`, `setGround` in `src/blocks.js`), and everything down there is in
   the `under` collider and interactable lists, so the town above neither blocks nor prompts. A cover in the fog's colour sits just
   under the ground so the camera cannot see in from the yard's south edge. Nothing can be built in the yard on the footprint.
-- Progress is per browser (`localStorage.shrine`, `localStorage.egg_terminal`). Finds are tracked as `egg-terminal` and
+- **The status window** (`skill()` in `src/dialog.js`). Every find below, and a cleared quest log, the seven stickers and the
+  Konami code, pops a blue "Skill acquired" window once per browser, in the manner of the webtoons on the shelf in the house.
+- **The sword** (dungeon, third chamber, east corner). Pulling it sets the visitor's class to Swordmaster in the quest log and
+  makes the dash's speed lines stronger.
+- **The bass** (house). Standing at it, keys 1 to 5 play notes. The riff pencilled on the back of the family photo (1 3 5 3 1)
+  adds a bass voice to the town's music. Keyboard only.
+- **The console** (house). FETCH, a 30-second game in `src/arcade.js`: Mochi catches treats and dodges bugs. Twelve treats earns
+  a skill. Arrow keys, A and D, or drag.
+- **Mochi.** Pet him five times and he follows you outside from then on. Near his spot in the south yard (`DIG` in
+  `src/content.js`) he runs ahead and digs up a bone.
+- **For developers.** A note in the browser console points at the source and at `ls -a`; the terminal answers `git blame`,
+  `rm -rf /`, `vim`, `sudo` and `git push --force`.
+- Progress is per browser (`localStorage.shrine`, `localStorage.egg_terminal`, `egg_sword`, `egg_bass`, `egg_mochi`, `egg_dig`, `skills`). Finds are tracked as `egg-terminal` and
   `egg-shrine`, and show up in the twin's observations and in `/admin`.
 
 ## Admin

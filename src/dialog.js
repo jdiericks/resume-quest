@@ -10,7 +10,7 @@ export const motion = { reduced: false }; // set once by main.js from the OS pre
 
 export const dialogOpen = () => box.classList.contains('open');
 export const inputActive = () => dialogOpen() && !input.hidden;
-export const overlayOpen = () => dialogOpen() || ['term', 'form', 'strip', 'invite', 'letter', 'desktop'].some(id => $(id).classList.contains('open'));
+export const overlayOpen = () => dialogOpen() || ['term', 'form', 'strip', 'invite', 'letter', 'desktop', 'arcade'].some(id => $(id).classList.contains('open'));
 
 function open() {
   if (dialogOpen()) return;
@@ -60,6 +60,17 @@ export async function converse(send) {
 export function prompt(text, pos) {
   $('prompt').textContent = text;
   if (pos) { $('prompt').style.left = pos.x + 'px'; $('prompt').style.top = pos.y + 'px'; }
+}
+// A status window in the manner of the webtoons on his shelf: "skill acquired". Each skill shows once per browser; false if it was already had.
+export function skill(id, name, line) {
+  const got = new Set(JSON.parse(localStorage.skills || '[]')); if (got.has(id)) return false;
+  got.add(id); localStorage.skills = JSON.stringify([...got]);
+  const el = $('status'), part = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+  el.replaceChildren(part('small', '[ SYSTEM ]'), part('b', `Skill acquired: ${name}`), part('span', line));
+  gsap.killTweensOf(el);
+  gsap.fromTo(el, { opacity: 0, x: motion.reduced ? 0 : 30 }, { opacity: 1, x: 0, duration: 0.3 });
+  gsap.to(el, { opacity: 0, delay: 6, duration: 0.5 });
+  return true;
 }
 export function toast(text) {
   const el = $('toast'); el.textContent = text;
@@ -118,7 +129,7 @@ export function strip(project) {
   el.querySelector('h2').textContent = project.name;
   el.querySelector('.panels').innerHTML = [['PROBLEM', st.problem], ['BUILD', st.build], ['RESULT', st.result]].map(([k, v]) => `<div class="pn"><b>${k}</b><p>${String(v || '').replace(/\[TODO[^\]]*\]/g, '').trim().replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p></div>`).join('');
   el.querySelector('.go').hidden = !project.url; // Dispatch has no public page to open
-  const shot = el.querySelector('.shot'); shot.hidden = !project.shot; if (project.shot) { shot.src = project.shot; shot.alt = `Screenshot of ${project.name}`; }
+  const shot = el.querySelector('.shot'); shot.hidden = !project.shot; shot.onerror = () => { shot.hidden = true; }; if (project.shot) { shot.src = project.shot; shot.alt = `Screenshot of ${project.name}`; }
   el.querySelector('.role').textContent = st.role;
   el.classList.add('open');
   return new Promise(res => {

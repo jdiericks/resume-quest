@@ -38,15 +38,17 @@
       <div class="row"><button type="submit">SEND</button><button type="button" class="close">cancel</button><span class="err"></span></div>
     </form>
     <div id="help">WASD: walk &middot; shift: dash &middot; space: jump &middot; E: interact / break &middot; B: block &middot; Q: material &middot; V: wave &middot; P: photo &middot; T: tour &middot; M: menu &middot; 1-3: travel</div>
-    <div id="topbar"><a id="resumeBtn" href="/plain" hidden>resume &#8599;</a><button id="menuBtn" type="button" aria-expanded="false" aria-controls="hud">menu</button></div>
-    <div id="hud" class="panel" hidden><a id="plain" href="/plain">resume, no game &#8599;</a><a id="mail" href="mailto:hi@jonluke.dev">hi@jonluke.dev</a><button id="tourBtn">tour</button><button id="motion">motion: on</button><button id="sfx">sound: off</button></div>
+    <div id="topbar"><button id="menuBtn" type="button" aria-expanded="false" aria-controls="hud">menu</button></div>
+    <div id="hud" class="panel" hidden><button id="tourBtn">tour</button><button id="motion">motion: on</button><button id="sfx">sound: off</button></div>
     <div id="here" class="panel">1 here</div>
-    <div id="plate" class="panel"><b>Jon-Luke Diericks</b><span>Software engineer</span><span><a href="mailto:hi@jonluke.dev">hi@jonluke.dev</a> &middot; <a id="plateResume" href="/plain">resume &#8599;</a> &middot; <a href="/privacy">privacy</a></span></div>
+    <div id="plate" class="panel"><b>Jon-Luke Diericks</b><span>Software engineer</span><span><a href="mailto:hi@jonluke.dev">hi@jonluke.dev</a> &middot; <a id="plain" href="/plain">resume &#8599;</a> &middot; <a href="/privacy">privacy</a></span></div>
     <div id="quest" class="panel"></div>
     <div id="caption" class="panel"><p></p><div class="row"><button type="button" class="next">continue</button><button type="button" class="skip">skip tour</button><a href="/plain">see the resume &#8599;</a></div></div>
     <div id="stars" class="panel">&#9733; 0/7</div>
     <div id="title"></div>
     <div id="impact"></div>
+    <div id="status" role="status"></div>
+    <div id="arcade" class="panel"><div class="bar"><span>FETCH &middot; arrows or drag &middot; catch the gold, dodge the pink</span><button type="button">esc &#10005;</button></div><canvas width="320" height="240"></canvas></div>
     <div id="invite" class="panel"><h2></h2><p></p><div class="row"><button class="letter">read the letter</button><a class="resume" href="/plain">resume &#8599;</a><button class="go">walk in</button></div></div>
     <div id="letter" class="panel"><div class="bar"><h2>Cover letter</h2><button class="close">esc &#10005;</button></div><div class="body"></div></div>
     <div id="strip" class="panel"><div class="bar"><h2></h2><button class="close">esc &#10005;</button></div><img class="shot" alt="" hidden><div class="panels"></div><div class="row"><span class="role"></span><button class="go">open it &#8599;</button></div></div>
