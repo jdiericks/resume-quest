@@ -65,7 +65,7 @@ body.touch #term { inset: 4vh 3vw 200px; }
 /* the menu: one small button (or M) opens the resume link, the tour, motion and sound, so the top of the screen stays clear */
 #hud { top: 52px; right: 14px; display: flex; flex-direction: column; gap: 8px; padding: 10px; pointer-events: auto; }
 #hud[hidden] { display: none; }
-#ui:has(#desktop.open) :is(#plate, #quest, #topbar, #hud, #stars, #here, #help) { display: none; }
+#ui:has(#desktop.open, #dialog.open) :is(#plate, #quest, #topbar, #hud, #stars, #here, #help) { display: none; } /* while he talks, only the bubble is on screen */
 #ui:has(#form.open, #term.open, #strip.open, #invite.open, #letter.open, #caption.open, #arcade.open) #plate { display: none; } /* the office PC takes the whole screen */
 #topbar { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; pointer-events: auto; }
 #ui:has(#hud:not([hidden])) :is(#stars, #here) { display: none; }
