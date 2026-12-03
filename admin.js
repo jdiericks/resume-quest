@@ -87,7 +87,7 @@ export function mountAdmin(app, { CONTENT, PERSONA_DEFAULT, resume, personaFiles
   // lies over them (src/content.js applyContent), and deleting the key goes back to the file. Visitors get it on their next load.
   const yardArea = { x0: -OUTSIDE.margin, x1: COLS + OUTSIDE.margin, z0: -OUTSIDE.margin, z1: ROWS + OUTSIDE.margin };
   // every model file, plus the looks that are built in code and have no model yet (src/props.js)
-  const LOOKS = [...new Set([...readdirSync('public/models/props').filter(f => f.endsWith('.glb') && !/^(building|tree|street)-/.test(f)).map(f => f.slice(0, -4)), 'bass', 'tv', 'manga', 'photo'])].sort();
+  const LOOKS = [...new Set([...readdirSync('public/models/props').filter(f => f.endsWith('.glb') && !/^(building|tree|street)-/.test(f)).map(f => f.slice(0, -4)), 'bass', 'tv', 'manga', 'photo', 'gate', 'bluebox'])].sort();
   // every [TODO: ...] still in the content, with where to fix it: the owner's list of things only he can supply
   const todos = () => {
     const find = (text, where, view) => [...String(text || '').matchAll(/\[TODO:?\s*([^\]]*)\]/g)].map(m => ({ where, view, note: m[1].trim() }));

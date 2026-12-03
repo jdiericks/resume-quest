@@ -247,9 +247,18 @@ const blocks = initBlocks({ world, tx, tz, reduced: motion.reduced, onError: toa
   else if (what === 'fixed') toast('It rings like a bell and does not move.');
   else if (what === 'hit') { track('wall-hit'); if (b.hits === 1) toast('It cracked. Two more.'); }
 } });
-decorateYard({ world, colliders, interactables, tx, tz, prop, tree: makeTree, reduced: motion.reduced, onUse: it => { track('look', { room: 'yard', item: it.label }); if (it.kind === 'tracker') return tracker(); if (it.kind === 'evals') return dev().then(d => say(`${it.text || ''} ${d.evals ? `Last run, ${d.evals.at.slice(0, 10)} on ${d.evals.model}: ${d.evals.passed} of ${d.evals.total} checks passed.${d.evals.passed < d.evals.total ? ` Still failing: ${d.evals.cases.filter(c => !c.pass).map(c => c.name).join('; ')}.` : ''} The office PC has each one: npm run eval.` : 'No run is recorded for this build.'}`.trim())); return say(it.text || it.label).then(() => { if (it.url) window.open(it.url, '_blank', 'noopener'); }); } });
-const shrine = initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, sound, track, skill, reduced: motion.reduced,
-  teleport: (x, y, z) => { player.position.set(x, y, z); py = y; vy = 0; } });
+decorateYard({ world, colliders, interactables, tx, tz, prop, tree: makeTree, reduced: motion.reduced, onUse: it => { track('look', { room: 'yard', item: it.label }); if (it.prop === 'gate' || it.prop === 'bluebox') return hop(it); if (it.kind === 'tracker') return tracker(); if (it.kind === 'evals') return dev().then(d => say(`${it.text || ''} ${d.evals ? `Last run, ${d.evals.at.slice(0, 10)} on ${d.evals.model}: ${d.evals.passed} of ${d.evals.total} checks passed.${d.evals.passed < d.evals.total ? ` Still failing: ${d.evals.cases.filter(c => !c.pass).map(c => c.name).join('; ')}.` : ''} The office PC has each one: npm run eval.` : 'No run is recorded for this build.'}`.trim())); return say(it.text || it.label).then(() => { if (it.url) window.open(it.url, '_blank', 'noopener'); }); } });
+const shrine = initShrine({ scene, world, blocks, colliders, interactables, tx, tz, player, say, toast, emote, impact, flash, fade, sound, track, skill, reduced: motion.reduced, teleport });
+function teleport(x, y, z) { player.position.set(x, y, z); py = y; vy = 0; }
+// Easter egg: nods to two shows he loves. The stone ring in the yard and the blue box in town lead to each other.
+async function hop(it) {
+  const o = OUTSIDE.items.find(x => x.prop === (it.prop === 'gate' ? 'bluebox' : 'gate'));
+  await say(it.text);
+  if (!o) return;
+  track('egg-' + it.prop); sound.secret();
+  await fade(() => teleport(tx(o.x) + Math.sin(o.ry || 0) * 1.5, 0, tz(o.z) + Math.cos(o.ry || 0) * 1.5)); // set down in front of the other one
+  it.prop === 'gate' ? skill('gate', 'Chevron Seven, Locked', 'You stepped through a ring and came out of a box.') : skill('box', 'Bigger on the Inside', 'You walked into a box and came out of a ring.');
+}
 let wentOutside = false;
 for (const st of STICKERS) if (st.where === 'world') placeSticker(st, world, tx(st.x), tz(st.z));
 document.getElementById('stars').innerHTML = `&#9733; ${stickers.found.size}/${STICKERS.length}`;

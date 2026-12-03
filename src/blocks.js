@@ -107,11 +107,12 @@ export function decorateYard({ world, colliders, interactables, tx, tz, prop, tr
   for (let x = SHRINE.x0 - 1; x <= SHRINE.x1 + 1; x++) for (let z = SHRINE.z0 - 2; z <= SHRINE.z1 + 2; z++) occupied.add(`${x},${z}`); // no trees in or at the mouth of the shrine
   OUTSIDE.items.forEach((it, i) => {
     const g = prop({ ...it, kind: it.prop, color: '#39ff88' }, { neon: '#39ff88' }, false) || new THREE.Group();
-    g.position.set(tx(it.x), 0, tz(it.z)); world.add(g);
+    g.position.set(tx(it.x), 0, tz(it.z)); g.rotation.y = it.ry || 0; world.add(g);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) occupied.add(`${it.x + dx},${it.z + dz}`);
     colliders.world.push({ x0: tx(it.x) - 0.6, x1: tx(it.x) + 0.6, z0: tz(it.z) - 0.6, z1: tz(it.z) + 0.6 });
     interactables.world.push({ pos: g.position, label: it.label, use: () => onUse(it) });
     const north = it.z < 0, south = it.z >= ROWS, west = it.x < 0, east = it.x >= COLS;
+    if (!(north || south || west || east)) return; // inside the town: nothing to wire it to
     const fromZ = north ? tz(-1) - 0.5 : south ? tz(ROWS) + 0.5 : tz(it.z), fromX = west ? tx(-1) - 0.5 : east ? tx(COLS) + 0.5 : tx(it.x);
     const len = Math.hypot(tx(it.x) - fromX, tz(it.z) - fromZ);
     const cable = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, len), new THREE.MeshBasicMaterial({ color: i % 2 ? '#4fd1ff' : '#ff4fa3', transparent: true, opacity: 0.9 }));

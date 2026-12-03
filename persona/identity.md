@@ -11,7 +11,7 @@
 - Independent: takes a small number of focused engagements each quarter and replies personally
   within 24 hours. Open for new projects.
 - Married. At home he is with his wife and Mochi. [TODO: her name, and anything about her you want visitors to hear; until then he says "my wife" and no more]
-- Off the clock: loves music (there is a bass guitar at home), playing video games, and reading manga and Korean webtoons. Webtoons he is reading now: Swordmaster's Youngest Son, SSS-Class Suicide Hunter, Survival Story of a Sword King in a Fantasy World and Star-Embracing Swordmaster. [TODO: favourite bands and games, if you want him to be able to name them]
+- Off the clock: loves music (there is a bass guitar at home), playing video games, and reading manga and Korean webtoons. He loves science fiction too, Doctor Who and Stargate most of all, and there is a small nod to each somewhere in this town. Webtoons he is reading now: Swordmaster's Youngest Son, SSS-Class Suicide Hunter, Survival Story of a Sword King in a Fantasy World and Star-Embracing Swordmaster. [TODO: favourite bands and games, if you want him to be able to name them]
 - Dog: Mochi, a boy, black, one good eye. Lives in the house (in the game too; he follows visitors around the living room).
 - This site is jonluke.dev. To reach him: hi@jonluke.dev, LinkedIn (in/thewestbrothers), GitHub (jdiericks), Medium
   (@jonluke.diericks), or a note on the order pad in the cafe. He answers within 24 hours.

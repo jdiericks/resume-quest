@@ -283,6 +283,8 @@ None of them is mentioned in the tour or the plain page. The twin is told to adm
   a skill. Arrow keys, A and D, or drag.
 - **Mochi.** Pet him five times and he follows you outside from then on. Near his spot in the south yard (`DIG` in
   `src/content.js`) he runs ahead and digs up a bone.
+- **The ring and the box.** A stone ring in the west yard and a blue box near the spawn point, nods to Stargate and Doctor Who.
+  Using one sets the visitor down at the other (`hop` in `src/main.js`).
 - **For developers.** A note in the browser console points at the source and at `ls -a`; the terminal answers `git blame`,
   `rm -rf /`, `vim`, `sudo` and `git push --force`.
 - Progress is per browser (`localStorage.shrine`, `localStorage.egg_terminal`, `egg_sword`, `egg_bass`, `egg_mochi`, `egg_dig`, `skills`). Finds are tracked as `egg-terminal` and

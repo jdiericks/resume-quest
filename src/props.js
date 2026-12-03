@@ -17,6 +17,22 @@ const group = (...kids) => { const g = new THREE.Group(); if (kids.length) g.add
 const WOOD = '#6b4a3a', DARK = '#1b2230', STEEL = '#8a8f98';
 
 const BUILDERS = {
+  // Two nods to shows he loves. gate: a ring of stone with nine chevrons, seven lit, and a standing pool. bluebox: a tall blue box
+  // with a lamp on top. Neither carries a name or a sign; the visitor either knows or does not.
+  gate: () => {
+    const g = group(box(1.9, 0.2, 1, STEEL, 0, 0.1, 0.25)), R = 1.25, Y = 1.5;
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, s = box(0.42, 0.3, 0.3, '#6f7480', Math.cos(a) * R, Y + Math.sin(a) * R, 0); s.rotation.z = a + Math.PI / 2; g.add(s); }
+    for (let i = 0; i < 9; i++) { const a = Math.PI / 2 + i / 9 * Math.PI * 2, c = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.36), glow(i === 4 || i === 5 ? '#3a3f4a' : '#ff7a1a')); c.position.set(Math.cos(a) * (R + 0.08), Y + Math.sin(a) * (R + 0.08), 0); c.rotation.z = a; g.add(keep(c)); } // the two at the foot stay dark
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(R - 0.14, 24), new THREE.MeshBasicMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.78, side: THREE.DoubleSide })); pool.position.y = Y;
+    g.add(keep(pool));
+    return g;
+  },
+  bluebox: () => {
+    const B = '#1f3f8f', T = '#17306e', g = group(box(1.15, 0.12, 1.15, T, 0, 0.06, 0), box(1, 2, 1, B, 0, 1.12, 0), box(1.1, 0.14, 1.1, T, 0, 2.19, 0), box(0.8, 0.12, 0.8, T, 0, 2.32, 0), box(0.9, 0.16, 0.03, '#0b0914', 0, 2, 0.51), box(0.03, 1.8, 0.03, T, 0, 1.05, 0.51));
+    for (const x of [-0.24, 0.24]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.03), glow('#dff6ff')); w.position.set(x, 1.68, 0.51); g.add(keep(w)); }
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 8), glow('#ffffff')); lamp.position.y = 2.46; g.add(keep(lamp));
+    return g;
+  },
   bookshelf: it => {
     const g = group(box(1.4, 2, 0.5, WOOD, 0, 1, 0));
     const books = ['#ff4fa3', '#4fd1ff', '#39ff88', '#ffd166', '#c084fc', '#f8f9fa'];

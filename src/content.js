@@ -153,6 +153,9 @@ export const OUTSIDE = {
     { label: 'the prompt', prop: 'scroll', x: 21, z: -4, text: 'The NPC is one cached system block: rules about staying in character, using one observation per reply, and saying when he does not know, followed by five markdown files Jon-Luke edits by hand. The voice guide is the file that matters most.' },
     { label: 'your file', kind: 'tracker', prop: 'tracker', x: 26, z: -2 },
     { label: 'the evals', kind: 'evals', prop: 'scroll', x: 1, z: -4, text: 'Before a change to the in-game me goes out, a script asks him the same questions and checks the answers: that he speaks as himself, knows the work, admits what he does not know, makes up no prices, keeps private things private, points at the right room, and does not leak his instructions.' },
+    // Easter egg: the ring in the west yard and the box in town lead to each other (main.js, hop).
+    { label: 'a stone ring', prop: 'gate', x: -5, z: 9, ry: Math.PI / 2, text: 'A ring of grey stone, taller than you, with nine chevrons around its rim. Seven light up, one after another, and the middle fills with something like water standing on its side. Jon-Luke has seen every season of the show this is from. You step through.' },
+    { label: 'a blue box', prop: 'bluebox', x: 16, z: 16, text: 'A tall blue box with a lamp on top, parked where there was no box yesterday. The door is not locked. It is bigger on the inside; it always is. You step in.' },
     { label: 'how to build', prop: 'sign', x: 13, z: 19, text: 'Out here you can build. B places a block in front of you, Q changes the material, E breaks one. What you place stays for the next visitor. Be nice; be weird; both are fine.' },
   ],
 };
