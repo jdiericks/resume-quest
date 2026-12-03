@@ -158,7 +158,7 @@ const plain = (b, projects = PROJECTS, personal = false, headline = resume().hea
 <p>${esc(headline)}</p><p>${contactHtml(noTodo(resume().contact))}</p>
 <!--cover-->${projects.some(p => p.featured) ? `<h2>Projects</h2>${projHtml(projects.filter(p => p.featured))}` : ''}${mdToHtml(resume().body)}
 <h2>Additional projects</h2>${projHtml(projects.filter(p => !p.featured))}${quotesHtml()}
-<p style="margin-top:3em;font-size:14px"><a href="/privacy">Privacy</a></p>
+<p style="margin-top:3em;font-size:14px"><a href="/blog">Blog</a> &middot; <a href="/privacy">Privacy</a></p>
 ${jsonLd(b)}
 </body></html>`;
 // Blog posts for the desktop: posts/YYYY-MM-DD-slug.md, first line is the title.
@@ -180,10 +180,18 @@ app.get('/posts/:slug', (req, res) => {
 <meta name="description" content="${esc(p.title)}, by ${OWNER_FULL}."><link rel="canonical" href="${b}/posts/${p.slug}"><link rel="alternate" type="text/markdown" href="${b}/posts/${p.slug}.md">${p.draft ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(p.title)}"><meta property="og:url" content="${b}/posts/${p.slug}"><meta property="og:image" content="${b}/og.png">
 <style>body{max-width:720px;margin:40px auto;padding:0 20px;font:16px/1.65 system-ui,sans-serif;color:#15121c;background:#fbf7f2}a{color:#0a7a4f}code{background:#eee;padding:1px 4px}</style></head><body>
-<p><a href="/plain">${OWNER_FULL}</a> &middot; <time datetime="${p.date}">${p.date}</time></p><article><h1>${esc(p.title)}</h1>${p.html}</article>
+<p><a href="/plain">${OWNER_FULL}</a> &middot; <a href="/blog">blog</a> &middot; <time datetime="${p.date}">${p.date}</time></p><article><h1>${esc(p.title)}</h1>${p.html}</article>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, url: `${b}/posts/${p.slug}`, author: { '@type': 'Person', '@id': `${b}/#me`, name: OWNER_FULL, url: `${b}/` } }).replace(/</g, '\\u003c')}</script></body></html>`);
 });
-app.get(['/contact', '/about', '/projects', '/services', '/blog'], (_, res) => res.redirect(302, '/plain')); // jonluke.dev's old pages
+app.get(['/contact', '/about', '/projects', '/services'], (_, res) => res.redirect(302, '/plain')); // jonluke.dev's old pages
+// The blog without the game: every listed post, newest first, with the start of its first paragraph.
+const opening = md => { const l = (md.split('\n').slice(1).join('\n').split(/\n\s*\n/).find(x => x.trim() && !/^[#>*!-]/.test(x.trim())) || '').trim().replace(/\s*\n\s*/g, ' ').replace(/[*_`]|\[([^\]]+)\]\([^)]+\)/g, '$1'); return l.length > 220 ? l.slice(0, l.lastIndexOf(' ', 220)) + '...' : l; };
+app.get('/blog', (req, res) => { const b = base(req); res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Blog | ${OWNER_FULL}</title>
+<meta name="description" content="Posts by ${OWNER_FULL} on the Goodform CMS, Dispatch, AI agents, evals and how this site was built."><link rel="canonical" href="${b}/blog">
+<style>body{max-width:720px;margin:40px auto;padding:0 20px;font:16px/1.65 system-ui,sans-serif;color:#15121c;background:#fbf7f2}a{color:#0a7a4f}h1{font-size:28px;margin:0 0 .5em}h2{font-size:20px;margin:1.6em 0 .2em}time{font-size:14px;color:#4a4660}p{margin:.3em 0}</style></head><body>
+<p><a href="/plain">${OWNER_FULL}</a> &middot; <a href="/">the game</a></p><h1>Blog</h1>
+${LISTED.map(p => `<article><h2><a href="/posts/${p.slug}">${esc(p.title)}</a></h2><time datetime="${p.date}">${p.date}</time><p>${esc(opening(p.md))}</p></article>`).join('\n') || '<p>Nothing published yet.</p>'}
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Blog', url: `${b}/blog`, author: { '@type': 'Person', '@id': `${b}/#me`, name: OWNER_FULL }, blogPost: LISTED.map(p => ({ '@type': 'BlogPosting', headline: p.title, datePublished: p.date, url: `${b}/posts/${p.slug}` })) }).replace(/</g, '\\u003c')}</script></body></html>`); });
 const PRIVACY = (() => { try { return readFileSync('privacy.md', 'utf8'); } catch { return ''; } })();
 app.get('/privacy', (req, res) => { const b = base(req); res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Privacy | ${OWNER_FULL}</title>
 <meta name="description" content="What this site keeps about a visit, who else sees it, and how to make it forget you."><link rel="canonical" href="${b}/privacy">
@@ -220,7 +228,7 @@ ${LISTED.length ? `\n## Writing\n${LISTED.map(p => `- [${p.title}](${b}/posts/${
 - ${CONTACT.email}, or the order pad in the game's cafe. He replies within 24 hours.
 - ${CONTACT.linkedin} · ${CONTACT.github} · ${CONTACT.medium}
 `); });
-app.get('/sitemap.xml', (req, res) => { const b = base(req); res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${b}/`, `${b}/plain`, `${b}/privacy`, ...LISTED.map(p => `${b}/posts/${p.slug}`)].map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`); });
+app.get('/sitemap.xml', (req, res) => { const b = base(req); res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[`${b}/`, `${b}/plain`, `${b}/blog`, `${b}/privacy`, ...LISTED.map(p => `${b}/posts/${p.slug}`)].map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`); });
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\nSitemap: ${base(req)}/sitemap.xml\n`));
 
 app.get('/plain', (req, res) => {

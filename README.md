@@ -1,6 +1,6 @@
 # Resume Quest
 
-Live: https://jonluke.dev once its DNS points here; until then https://resume-quest-production.up.railway.app (Railway project `resume-quest`, Postgres attached). Set `CANONICAL_HOST` after the switch and every other address redirects to it.
+Live: https://jonluke.dev (Railway project `resume-quest`, Postgres attached). `CANONICAL_HOST` is set to it there, so the Railway address and `www` redirect to it.
 
 Jon-Luke's portfolio as a top-down pixel RPG rendered in 3D: toon-shaded town at dusk, chibi anime
 sprites with ink outlines, neon signs. Walk the street, enter the house (who he is), the office
@@ -26,7 +26,7 @@ also has "skip tour" (Esc) and "see the resume". A
 personal `?for=` link still shows its landing panel first, then the tour, greeting the person by name. After that the tour
 only runs from the menu or T. On phones the stick and small buttons hide while a bubble or panel is open.
 
-The tour, motion and sound live in a menu: the small button at the top right, or M. The name card at the bottom left (top left on a phone) has his name, email, resume and the privacy page for the whole visit. Esc closes it. Toasts
+The tour, motion and sound live in a menu: the small button at the top right, or M. The name card at the bottom left (top left on a phone) has his name, email, resume, blog and the privacy page for the whole visit. `/blog` lists the posts as a plain page. Esc closes it. Toasts
 (the "you still there?" line) are drawn above every other panel.
 
 ## Links for a role
