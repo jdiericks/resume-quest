@@ -1,0 +1,8 @@
+player.glb: the visitor. Body, rig and animations from KayKit Adventurers Character Pack 1.0 (Rogue) by Kay Lousberg,
+www.kaylousberg.com, CC0; clothes restyled and the head, hood, goggles and planter backpack modeled for this project
+in Blender. Source: assets/player.blend, built by assets/build_player.py from assets/kaykit-rogue.glb.
+owner.glb: Jon-Luke. Body, rig and animations from the same KayKit Rogue (CC0); clothes restyled and the head
+(hair, beard, face) modeled for this project in Blender. Source: assets/owner.blend, built by assets/build_owner.py.
+Replace either with your own rigged glTF (clips named idle / walk / run / sit / sleep or lie) and nothing else changes.
+props/*.glb: the three buildings, the exhibits, the room furniture, trees, street lamp, spawn sign and Mochi. Modeled for this project in Blender
+by assets/build_town.py (source file assets/town.blend). Original work, no third-party assets, no textures.

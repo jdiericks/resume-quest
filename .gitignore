@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.claude/
+.mcp.json
+*.blend1
+.DS_Store
+IDEAS.md

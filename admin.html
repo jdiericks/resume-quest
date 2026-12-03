@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="robots" content="noindex">
+<title>Resume Quest admin</title>
+<style>
+:root { --ink:#15121c; --paper:#fbf7f2; --line:#2e2a3d; --card:#1e1a2b; --mute:#9a95b3; --pink:#ff4fa3; --teal:#4fd1ff; --green:#39ff88; --gold:#ffd166; }
+* { box-sizing: border-box; } body { margin:0; background:var(--ink); color:var(--paper); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+header { display:flex; align-items:center; gap:18px; padding:12px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--ink); z-index:5; flex-wrap:wrap; }
+header b { font-size:16px; } nav { display:flex; gap:4px; flex-wrap:wrap; } nav a { color:var(--mute); text-decoration:none; padding:6px 10px; border-radius:6px; } nav a.on { background:var(--card); color:var(--paper); } nav a i { font-style:normal; background:var(--pink); color:var(--ink); border-radius:9px; padding:0 6px; font-size:11px; margin-left:4px; }
+header form { margin-left:auto; } button, .btn { font:inherit; background:var(--card); color:var(--paper); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; text-decoration:none; display:inline-block; } button:hover, .btn:hover { border-color:var(--mute); } button.go { background:var(--pink); color:var(--ink); border-color:var(--pink); font-weight:600; } button.danger { color:#ff8fa3; }
+main { padding:20px; max-width:1280px; margin:auto; } h2 { font-size:15px; margin:26px 0 10px; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; } h2:first-child { margin-top:0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; } .card b { display:block; font-size:26px; line-height:1.2; } .card span { color:var(--mute); font-size:12px; }
+table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--mute); font-weight:500; font-size:12px; } tr.click { cursor:pointer; } tr.click:hover td { background:var(--card); }
+.tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:9px; background:var(--line); margin:0 4px 2px 0; } .tag.p { background:var(--pink); color:var(--ink); } .tag.g { background:var(--green); color:var(--ink); } .tag.t { background:var(--teal); color:var(--ink); } .tag.y { background:var(--gold); color:var(--ink); }
+.mute { color:var(--mute); } .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .grow { flex:1; } pre { white-space:pre-wrap; word-break:break-word; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; margin:6px 0; font:12px/1.5 ui-monospace,Menlo,monospace; max-height:340px; overflow:auto; }
+input, select, textarea { font:inherit; background:var(--ink); color:var(--paper); border:1px solid var(--line); border-radius:6px; padding:7px 9px; width:100%; } textarea { min-height:90px; } label { display:block; font-size:12px; color:var(--mute); margin:8px 0 3px; } .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(620px,100vw); background:var(--ink); border-left:1px solid var(--line); padding:18px 20px; overflow:auto; transform:translateX(105%); transition:transform .18s; z-index:10; } #drawer.open { transform:none; box-shadow:-20px 0 60px rgba(0,0,0,.5); }
+.bars { display:flex; align-items:flex-end; gap:4px; height:70px; } .bars div { flex:1; background:var(--teal); border-radius:3px 3px 0 0; min-height:2px; position:relative; } .bars div span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:9px; color:var(--mute); }
+.chat p { margin:6px 0; padding:8px 10px; border-radius:8px; background:var(--card); } .chat p.user { background:#2b2440; margin-left:40px; } .ok { color:var(--green); } .no { color:#ff8fa3; } #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--paper); color:var(--ink); padding:8px 14px; border-radius:8px; display:none; z-index:20; }
+@media (max-width:700px) { .grid2 { grid-template-columns:1fr; } td:nth-child(n+6), th:nth-child(n+6) { display:none; } }
+</style>
+</head>
+<body>
+<header><b>Resume Quest</b><nav id="nav"></nav><form method="post" action="/admin/logout"><a class="btn" href="/" target="_blank">open the game</a> <button>sign out</button></form></header>
+<main id="main"></main><aside id="drawer"></aside><div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), main = $('#main'), drawer = $('#drawer');
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const ago = t => { const s = (Date.now() - new Date(t)) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const toast = t => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); };
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api/admin' + path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+  if (r.status === 404 && path === '/overview') return location.reload(); // signed out
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const act = async (fn, done) => { try { await fn(); if (done) toast(done); route(); } catch (e) { toast(e.message); } };
+const TABS = { overview: 'Overview', content: 'Content', visitors: 'Visitors', messages: 'Messages', links: 'Links', questions: 'Questions', yard: 'Yard', clients: 'Clients', settings: 'Settings' };
+let badges = {};
+const nav = tab => { $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<a href="#${k}" class="${k === tab ? 'on' : ''}">${v}${badges[k] ? `<i>${badges[k]}</i>` : ''}</a>`).join(''); };
+const closeDrawer = () => drawer.classList.remove('open');
+const openDrawer = html => { drawer.innerHTML = `<div class="row"><div class="grow"></div><button onclick="closeDrawer()">close</button></div>` + html; drawer.classList.add('open'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+const tags = r => [r.type && `<span class="tag t">${esc(r.type)}</span>`, r.link && `<span class="tag y">${esc(r.link)}</span>`, r.wrote && '<span class="tag p">wrote</span>', ...(r.eggs || []).map(e => `<span class="tag g">${e}</span>`), r.outside && '<span class="tag">past the wall</span>', r.bot && '<span class="tag">bot</span>'].filter(Boolean).join('');
+
+const V = {
+  async overview() {
+    const o = await api('/overview'), c = o.counts, max = Math.max(1, ...o.days.map(d => d.visitors));
+    badges = { messages: c.newMessages, questions: c.questions };
+    const card = (n, l) => `<div class="card"><b>${n}</b><span>${l}</span></div>`;
+    return `<h2>Right now</h2><div class="cards">${card(c.live, 'in town now')}${card(c.today, 'visitors today')}${card(c.week, 'this week')}${card(c.visitors, 'all time')}${card(c.newMessages, 'new messages')}${card(c.questions, 'unanswered questions')}</div>
+<h2>Funnel</h2><div class="cards">${card(c.entered, 'entered a building')}${card(c.talked, 'talked to you')}${card(c.toured, 'took the tour')}${card(c.wrote, 'wrote to you')}${card(c.outside, 'broke the wall')}${card(c.vault, 'cracked the vault')}${card(c.shrine, 'cleared the shrine')}${card(c.bots, 'looked automated')}</div>
+<h2>New visitors, last 14 days</h2><div class="card"><div class="bars" style="margin-bottom:20px">${o.days.map(d => `<div style="height:${Math.round(d.visitors / max * 100)}%" title="${d.visitors}"><span>${d.day.slice(3)}</span></div>`).join('')}</div></div>
+<h2>Spend today</h2><div class="cards">${card(`${o.caps.chatToday} / ${o.caps.chatCap}`, 'model calls')}${card(`${o.caps.conciergeToday} / ${o.caps.conciergeCap}`, 'concierge runs')}${card(c.blocks, 'blocks in the yard')}</div>
+<h2>Latest activity</h2><table>${o.recent.map(e => `<tr class="click" onclick="visitor('${e.id}')"><td class="mute">${ago(e.t)}</td><td>${esc(e.who)}</td><td>${esc(e.type)}</td><td class="mute">${esc(Object.entries(e.data || {}).map(([k, v]) => k + ': ' + v).join(', ').slice(0, 80))}</td></tr>`).join('')}</table>`;
+  },
+  async visitors() {
+    const rows = await api('/visitors'); window.rows = rows;
+    return `<div class="row"><input id="q" placeholder="filter by name, city, type, link" oninput="filterV()" style="max-width:340px"><span class="mute">${rows.length} visitors</span></div><table id="vt"></table>`;
+  },
+  async messages() {
+    const m = await api('/messages');
+    return `<h2>Messages</h2>` + (m.length ? m.map(c => `<div class="card" style="margin-bottom:10px"><div class="row"><b style="font-size:15px;display:inline">${esc(c.name)}</b><a href="mailto:${esc(c.email)}?subject=Re: your note on Resume Quest">${esc(c.email)}</a>${c.company ? `<span class="tag">${esc(c.company)}</span>` : ''}<span class="tag ${(c.status || 'new') === 'new' ? 'p' : ''}">${esc(c.status || 'new')}</span>${/vault|lantern/i.test(c.message) ? '<span class="tag g">found a secret</span>' : ''}<span class="grow"></span><span class="mute">${when(c.created_at)}</span></div>
+<pre>${esc(c.message)}</pre>${c.enrichment ? `<details><summary class="mute">concierge research</summary><pre>${esc(JSON.stringify(c.enrichment, null, 1))}</pre></details>` : ''}
+<div class="row">${['new', 'replied', 'archived'].filter(s => s !== (c.status || 'new')).map(s => `<button onclick="act(() => api('/messages/${c.id}', 'POST', { status: '${s}' }))">mark ${s}</button>`).join('')}${c.visitor_id ? `<button onclick="visitor('${c.visitor_id}')">their visit</button>` : ''}</div></div>`).join('') : '<p class="mute">No messages yet.</p>');
+  },
+  async links() {
+    const l = await api('/links'); window.links = l;
+    const url = x => `${location.origin}/?${x.kind === 'for' ? 'for' : 'from'}=${x.slug}`;
+    return `<div class="row"><h2 style="margin:0" class="grow">Links you send</h2><button class="go" onclick="editLink()">new personal link</button><button onclick="editLink(null, 'sources')">new source</button></div>
+<table><tr><th>link</th><th>for</th><th>opened</th><th>who</th><th></th></tr>${l.map((x, i) => `<tr><td><a href="${url(x)}" target="_blank">${esc(url(x).replace(location.origin, ''))}</a>${x.fromFile ? ' <span class="tag">file</span>' : ''}</td><td>${esc(x.kind === 'for' ? [x.data.to, x.data.role, x.data.company].filter(Boolean).join(' · ') : x.data.tone || 'source')}</td><td>${x.opens ? `${x.opens}× <span class="mute">${ago(x.last)}</span>` : '<span class="mute">not yet</span>'}</td><td>${x.visitors.map(v => `<a href="#" onclick="visitor('${v.id}');return false">${esc(v.name || v.city || 'someone')}</a>${v.wrote ? ' ✉' : ''}`).join(', ')}</td>
+<td class="row"><button onclick="navigator.clipboard.writeText('${url(x)}');toast('copied')">copy</button><button onclick="editLink(${i})">${x.fromFile ? 'copy to edit' : 'edit'}</button>${x.fromFile ? '' : `<button class="danger" onclick="if(confirm('Delete this link?'))act(() => api('/links/${x.kind}/${x.slug}', 'DELETE'))">delete</button>`}</td></tr>`).join('')}</table>`;
+  },
+  async questions() {
+    const q = await api('/questions');
+    return `<h2>He could not answer these</h2><p class="mute">Answer one and it joins his knowledge straight away, no restart.</p>` + (q.open.length ? q.open.map(g => `<div class="card" style="margin-bottom:10px"><div class="row"><b style="font-size:14px;display:inline" class="grow">${esc(g.question)}</b><span class="mute">${ago(g.created_at)}</span></div><textarea id="a${g.id}" placeholder="Answer in your own words, first person."></textarea><div class="row" style="margin-top:6px"><button class="go" onclick="act(() => api('/answers', 'POST', { question: ${esc(JSON.stringify(g.question))}, answer: document.getElementById('a${g.id}').value, gapId: ${g.id} }), 'He knows now')">teach him</button><button onclick="act(() => api('/questions/${g.id}', 'DELETE'))">dismiss</button></div></div>`).join('') : '<p class="mute">Nothing open.</p>')
+      + `<h2>Teach him something new</h2><div class="card"><label>Question</label><input id="nq"><label>Answer</label><textarea id="na"></textarea><div class="row" style="margin-top:8px"><button class="go" onclick="act(() => api('/answers', 'POST', { question: nq.value, answer: na.value }), 'Saved')">save</button></div></div>
+<h2>What you have taught him</h2>` + (q.answered.length ? `<table>${q.answered.map(a => `<tr><td><b>${esc(a.question)}</b><br>${esc(a.answer)}</td><td><button class="danger" onclick="act(() => api('/answers/${a.id}', 'DELETE'))">remove</button></td></tr>`).join('')}</table>` : '<p class="mute">Nothing yet.</p>');
+  },
+  async yard() {
+    const b = await api('/blocks');
+    return `<h2>Blocks in the yard</h2>` + (b.length ? `<table><tr><th>builder</th><th>blocks</th><th>tallest</th><th>materials</th><th></th></tr>${b.map(v => `<tr><td><a href="#" onclick="visitor('${v.visitor}');return false">${esc(String(v.visitor).slice(0, 8))}</a></td><td>${v.count}</td><td>${v.maxY + 1}</td><td>${Object.entries(v.types).map(([t, n]) => `<span class="tag">${t} ${n}</span>`).join('')}</td><td><button class="danger" onclick="if(confirm('Remove all ${v.count} blocks by this visitor?'))act(() => api('/blocks/delete', 'POST', { visitor_id: '${v.visitor}' }), 'Removed')">remove all</button></td></tr>`).join('')}</table>` : '<p class="mute">Nobody has built anything yet.</p>');
+  },
+  async clients() {
+    const c = await api('/clients');
+    if (!c.cms) return `<h2>Clients</h2><div class="card"><p>The Goodform CMS is not connected. Set <code>GOODFORM_CMS_URL</code> and <code>GOODFORM_CMS_API_KEY</code> on this service (and <code>GOODFORM_CMS_ADMIN_URL</code> for links out). To file Dispatch tickets from here, also set <code>DISPATCH_URL</code> and <code>DISPATCH_HANDOFF_SECRET</code>.</p></div>`;
+    return `<div class="row"><h2 style="margin:0" class="grow">Clients (${c.sites.length} sites in the CMS)</h2>${c.adminUrl ? `<a class="btn" href="${esc(c.adminUrl)}/admin" target="_blank">open the CMS</a><a class="btn" href="${esc(c.adminUrl)}/admin/dispatch" target="_blank">open Dispatch</a>` : ''}<span class="tag ${c.dispatch ? 'g' : ''}">Dispatch tickets ${c.dispatch ? 'on' : 'off'}</span></div>
+<table><tr><th>client</th><th>brand</th><th>domains</th><th>template</th><th>live</th></tr>${c.sites.map(s => `<tr class="click" onclick="clientDetail('${esc(s.slug)}', ${c.dispatch}, '${esc(c.adminUrl || '')}')"><td><b>${esc(s.name)}</b><br><span class="mute">${esc(s.slug)}</span></td><td>${esc(s.brand)}</td><td>${s.domains.map(d => `<a href="https://${esc(d)}" target="_blank" onclick="event.stopPropagation()">${esc(d)}</a>`).join('<br>') || '<span class="mute">none</span>'}</td><td>${esc(s.blueprint || '')}</td><td>${s.live ? '<span class="ok">live</span>' : '<span class="mute">not published</span>'}</td></tr>`).join('')}</table>`;
+  },
+  async settings() {
+    const o = await api('/overview'), c = o.config, line = (ok, label, hint) => `<tr><td>${ok ? '<span class="ok">● connected</span>' : '<span class="no">○ not set</span>'}</td><td>${label}</td><td class="mute">${hint}</td></tr>`;
+    return `<h2>Connections</h2><table>${line(c.model, 'Model', `${esc(c.modelId)} through ${esc(c.via)}: the twin, the shell, the concierge. ANTHROPIC_API_KEY, or AI_GATEWAY_API_KEY with AI_GATEWAY_MODEL to pick the model`)}${line(c.firecrawl, 'Firecrawl', 'FIRECRAWL_API_KEY: research on visitors who consent')}${line(c.jev, 'Jev', 'TYPESAFE_AI_API_KEY: typed snap decisions, the message bouncer')}${line(c.store === 'postgres', 'Postgres', 'DATABASE_URL: currently ' + c.store)}${line(c.webhook, 'Notifications', 'NOTIFY_WEBHOOK: pings on opened links and new messages')}${line(c.cms, 'Goodform CMS', 'GOODFORM_CMS_URL + GOODFORM_CMS_API_KEY')}${line(c.dispatch, 'Goodform Dispatch', 'DISPATCH_URL + DISPATCH_HANDOFF_SECRET')}</table>
+<div class="row" style="margin-top:12px"><button onclick="act(async () => { const r = await api('/test-webhook', 'POST'); toast(r.configured ? 'Ping sent' : 'No webhook set'); })">send a test ping</button></div>
+<h2>Daily caps</h2><p class="mute">Model calls ${o.caps.chatCap} a day (CHAT_DAILY_CAP), concierge runs ${o.caps.conciergeCap} a day (CONCIERGE_DAILY_CAP). Set as variables on the service.</p>`;
+  },
+};
+function filterV() {
+  const q = ($('#q')?.value || '').toLowerCase(), rows = window.rows.filter(r => !q || [r.name, r.city, r.country, r.type, r.link, ...(r.eggs || [])].join(' ').toLowerCase().includes(q));
+  $('#vt').innerHTML = `<tr><th>last seen</th><th>who</th><th>where</th><th></th><th>rooms</th><th>events</th><th>chat</th></tr>` + rows.slice(0, 400).map(r => `<tr class="click" onclick="visitor('${r.id}')"><td class="mute">${ago(r.last)}</td><td>${esc(r.name || '—')}</td><td>${esc([r.city, r.country].filter(Boolean).join(', '))}</td><td>${tags(r)}</td><td>${r.rooms.join(' ')}</td><td>${r.events}</td><td>${r.turns}</td></tr>`).join('');
+}
+async function visitor(id) {
+  try {
+    const p = await api('/visitors/' + id);
+    openDrawer(`<h2>${esc(p.name || 'A stranger')} <span class="mute" style="text-transform:none;letter-spacing:0">${esc([p.city, p.country].filter(Boolean).join(', '))}</span></h2><div>${tags(p)}</div>
+<p class="mute">First seen ${when(p.created)} · last ${ago(p.last)} · came from ${esc(p.referer || 'direct')}<br>${esc(p.ua || '')}</p>
+${p.observations.length ? `<h2>Read on them</h2><ul>${p.observations.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+${p.contact ? `<h2>Their message</h2><pre>${esc(p.contact.name + ' <' + p.contact.email + '>' + (p.contact.company ? ' · ' + p.contact.company : '') + '\n\n' + p.contact.message)}</pre>` : ''}
+${p.experience ? `<h2>Concierge plan</h2><pre>${esc(JSON.stringify(p.experience, null, 1))}</pre>` : ''}${p.dossier ? `<details><summary class="mute">dossier</summary><pre>${esc(p.dossier)}</pre></details>` : ''}
+${p.chat.length ? `<h2>Conversation (${p.chat.length})</h2><div class="chat">${p.chat.map(m => `<p class="${m.role}">${esc(m.content)}</p>`).join('')}</div>` : ''}
+<h2>Timeline (${p.timeline.length})</h2><table>${p.timeline.slice().reverse().slice(0, 150).map(e => `<tr><td class="mute">${when(e.t)}</td><td>${esc(e.type)}</td><td class="mute">${esc(Object.entries(e.data || {}).map(([k, v]) => k + ': ' + v).join(', '))}</td></tr>`).join('')}</table>
+<div class="row" style="margin-top:16px"><button class="danger" onclick="if(confirm('Delete everything stored about this visitor?'))act(async () => { await api('/visitors/${p.id}', 'DELETE'); closeDrawer(); }, 'Forgotten')">forget this visitor</button></div>`);
+  } catch (e) { toast(e.message); }
+}
+function editLink(i, kind = 'for') {
+  const x = i == null ? { kind, slug: '', data: {} } : window.links[i], d = x.data, f = (k, label, ph = '') => `<label>${label}</label><input id="l_${k}" value="${esc(d[k] || '')}" placeholder="${ph}">`;
+  openDrawer(`<h2>${i == null ? 'New' : 'Edit'} ${x.kind === 'for' ? 'personal link' : 'source'}</h2><label>Slug (the part after ?${x.kind === 'for' ? 'for' : 'from'}=)</label><input id="l_slug" value="${esc(x.slug)}" placeholder="acme-frontend" ${i != null && !x.fromFile ? 'readonly' : ''}>
+${x.kind === 'for' ? `<div class="grid2"><div>${f('to', 'Their first name', 'Sam')}</div><div>${f('company', 'Company', 'Acme')}</div></div>${f('role', 'Role you are applying for, if any', 'Senior Full-Stack Engineer')}` : ''}
+<div class="grid2"><div><label>Quest shown</label><select id="l_quest">${['hiring', 'client', 'curious'].map(q => `<option ${d.quest === q ? 'selected' : ''}>${q}</option>`).join('')}</select></div><div><label>Start at</label><select id="l_spawn">${['street', 'house', 'office', 'cafe'].map(q => `<option ${d.spawn === q ? 'selected' : ''}>${q}</option>`).join('')}</select></div></div>
+${f('tone', 'Tone for the twin', 'professional, playful, developer, client')}${f('emphasize', 'Projects to steer toward (ids, comma separated)', 'noematic, launchkit')}
+${x.kind === 'for' ? `<label>Greeting on the landing panel</label><textarea id="l_greeting">${esc(d.greeting || '')}</textarea><label>Cover letter (markdown)</label><textarea id="l_coverLetter" style="min-height:220px">${esc(d.coverLetter || '')}</textarea>` : `<label>Opening line</label><textarea id="l_intro">${esc(d.intro || '')}</textarea>`}
+<div class="row" style="margin-top:12px"><button class="go" onclick="saveLink('${x.kind}')">save</button></div>`);
+  if (Array.isArray(d.emphasize)) $('#l_emphasize').value = d.emphasize.join(', ');
+}
+function saveLink(kind) {
+  const v = k => document.getElementById('l_' + k)?.value ?? '', slug = v('slug').trim();
+  act(async () => { await api(`/links/${kind}/${slug}`, 'PUT', { to: v('to'), company: v('company'), role: v('role'), quest: v('quest'), spawn: v('spawn'), tone: v('tone'), emphasize: v('emphasize').split(',').map(s => s.trim()).filter(Boolean), greeting: v('greeting'), coverLetter: v('coverLetter'), intro: v('intro') }); closeDrawer(); }, 'Link saved');
+}
+async function clientDetail(slug, dispatchOn, adminUrl) {
+  openDrawer('<p class="mute">Loading…</p>');
+  try {
+    const c = await api('/clients/' + slug), s = c.site || {}, kv = o => Object.entries(o || {}).filter(([, v]) => v == null || typeof v !== 'object').map(([k, v]) => `<tr><td class="mute">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+    openDrawer(`<h2>${esc(s.name || slug)}</h2><div class="row">${(s.domains || []).map(d => `<a class="btn" href="https://${esc(d)}" target="_blank">${esc(d)}</a>`).join('')}${adminUrl ? `<a class="btn" href="${esc(adminUrl)}/admin" target="_blank">open in the CMS</a>` : ''}</div>
+${Object.entries(c.errors).map(([k, v]) => `<p class="no">${esc(k)}: ${esc(v)}</p>`).join('')}
+${c.refused.length ? `<p class="mute">The CMS key on this service may not read: ${esc(c.refused.join(', '))}.</p>` : ''}
+${c.accessibility ? `<h2>Accessibility scan</h2><p>${c.accessibility.findings ?? '?'} finding(s) across ${c.accessibility.pages ?? '?'} page(s) <span class="mute">${when(c.accessibility.at)}</span></p>` : ''}
+${c.pages ? `<h2>Pages (${c.pages.length})</h2><table>${c.pages.map(p => `<tr><td>${esc(p.path)}</td><td>${esc(p.title || '')}</td><td><span class="tag">${esc(p.status || '')}</span></td></tr>`).join('') || '<tr><td class="mute">none</td></tr>'}</table>` : ''}
+${c.account ? `<h2>Account</h2><table>${kv(c.account)}</table>${(c.account.toSign || []).length ? `<p>${c.account.toSign.length} contract(s) waiting for a signature</p>` : ''}` : ''}
+${c.publishes ? `<h2>Recent publishes</h2><table>${(Array.isArray(c.publishes) ? c.publishes : c.publishes.batches || []).slice(0, 6).map(b => `<tr><td class="mute">${when(b.createdAt || b.created_at)}</td><td>${esc(b.status || '')}</td><td class="mute">${esc(b.note || b.reason || b.id || '')}</td></tr>`).join('') || '<tr><td class="mute">none</td></tr>'}</table>` : ''}
+${c.threads ? `<h2>Threads</h2><table>${c.threads.map(t => `<tr><td class="mute">${when(t.last?.at || t.createdAt)}</td><td><b>${esc(t.subject || t.title || '')}</b> <span class="tag">${esc(t.status || '')}</span><br><span class="mute">${esc((t.last?.body || '').slice(0, 140))}</span></td></tr>`).join('') || '<tr><td class="mute">no threads</td></tr>'}</table>` : ''}
+${c.threads ? `<h2>Message this client</h2><input id="m_s" placeholder="subject"><textarea id="m_b" placeholder="message" style="margin-top:6px"></textarea><div class="row" style="margin-top:6px"><button class="go" onclick="if(confirm('Send this to the client through the CMS?'))act(async () => { await api('/clients/${slug}/message', 'POST', { subject: m_s.value, body: m_b.value }); closeDrawer(); }, 'Thread started')">start a thread</button></div>` : ''}
+<h2>Dispatch ticket</h2>${dispatchOn ? `<input id="t_t" placeholder="what needs doing"><textarea id="t_b" placeholder="details" style="margin-top:6px"></textarea><div class="row" style="margin-top:6px"><select id="t_k" style="width:auto"><option>auto</option><option>content</option><option>code</option><option>person</option></select><button class="go" onclick="act(async () => { const r = await api('/clients/${slug}/ticket', 'POST', { title: t_t.value, body: t_b.value, kind: t_k.value }); toast('Ticket #' + r.id); closeDrawer(); })">file ticket</button></div>` : '<p class="mute">Set DISPATCH_URL and DISPATCH_HANDOFF_SECRET to file tickets from here.</p>'}`);
+  } catch (e) { openDrawer(`<p class="no">${esc(e.message)}</p>`); }
+}
+// ---- Content: what the game and the in-game owner say. Saved pieces lie over the files in the repository; no deploy. ----
+let C = null, cView = 'about', cPlace = 'house', cFile = 'identity.md', cSel = -1, cDirty = false;
+const KIND_WORDS = { text: 'says something', link: 'says something, then opens its link', terminal: 'opens the PC desktop', form: 'opens the contact form', tracker: "shows the visitor's file", interview: 'runs the project interview', mirror: 'describes the visitor', record: 'turns the music on and off', book: 'opens the guest book', bed: 'is the bed he sleeps in', evals: 'reports the last eval run on the in-game you' };
+const place = () => cPlace === 'yard' ? { id: 'yard', name: 'Outdoors', items: C.yard.items, yard: true } : C.rooms.find(r => r.id === cPlace);
+const placeKey = pl => pl.yard ? 'yard' : 'room:' + pl.id;
+V.content = async () => {
+  if (!C || !cDirty) C = await api('/content');
+  const views = { todo: [`To fill in (${C.todos.length})`, cTodo], about: ['About you', cAbout], resume: ['Resume', cResume], projects: ['Projects', cProjects], places: ['Rooms and items', cPlaces], site: ['Booking and quotes', cSite] };
+  return `<div class="row" style="margin-bottom:14px">${Object.entries(views).map(([k, [name]]) => `<button class="${cView === k ? 'go' : ''}" onclick="cGo(() => { cView = '${k}'; })">${name}</button>`).join('')}<span class="mute grow" style="text-align:right">A saved change is live on the next page load. No deploy.</span></div>` + views[cView][1]();
+};
+function cGo(change) { if (cDirty && !confirm('Leave without saving the items you moved or changed?')) return; cDirty = false; cSel = -1; change(); route(); }
+const backBtn = (key, what) => C.saved.includes(key) ? `<button onclick="if(confirm('Go back to ${what} written in the code? What you saved here is deleted.'))act(async () => { await api('/content/${key}', 'DELETE'); cDirty = false; }, 'Back to the defaults')">back to defaults</button>` : '';
+
+const cTodo = () => `<h2>Only you can fill these in</h2><p class="mute">Each one is a note left where a fact is missing. Visitors and the in-game you never see the note itself, only the gap. Open the place, replace the bracketed note with the real thing, and save.</p>
+<table><tr><th>where</th><th>what is missing</th><th></th></tr>${C.todos.map(t => `<tr><td style="white-space:nowrap">${esc(t.where)}</td><td>${esc(t.note)}</td><td><button onclick="cGo(() => { cView = '${t.view}'; })">open</button></td></tr>`).join('') || '<tr><td class="mute" colspan="3">Nothing left to fill in.</td></tr>'}</table>`;
+
+const cAbout = () => `<h2>About you</h2><p class="mute">Five files the in-game you speaks from. voice is how he talks. identity, work, working-together and faq also make the resume page, until you save a resume of your own under Resume.</p>
+<div class="row">${Object.keys(C.persona).map(f => `<button class="${f === cFile ? 'go' : ''}" onclick="cFile='${esc(f)}';route()">${esc(f.replace('.md', ''))}${C.personaSaved.includes(f) ? ' (edited)' : ''}</button>`).join('')}</div>
+<textarea id="c_md" style="min-height:52vh;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:10px">${esc(C.persona[cFile])}</textarea>
+<div class="row" style="margin-top:8px"><button class="go" onclick="act(() => api('/content/persona', 'PUT', { [cFile]: c_md.value }), 'Saved. He knows it now.')">save ${esc(cFile)}</button>${C.personaSaved.includes(cFile) ? `<button onclick="if(confirm('Put this file back to the version in the repository?'))act(() => api('/content/persona?file=' + cFile, 'DELETE'), 'Back to the file')">back to the file's version</button>` : ''}<a class="btn" href="/plain" target="_blank">see the plain page</a></div>`;
+
+const cResume = () => `<h2>The resume page</h2><p class="mute">The page behind "resume, no game", and the one search engines and screen readers get. Your name, the links and the project list come first and are not edited here: projects follow the Projects list, and a personal link adds its cover letter above them. Everything below the projects is the text here.</p>
+<label>The line under your name</label><input id="r_h" value="${esc(C.resume.headline)}">
+<label>Contact line: city, email, LinkedIn, GitHub. It is public on the page and printed on the PDF, so leave your phone off unless you want it found.</label><input id="r_c" value="${esc(C.resume.contact)}">
+<label>The page, below the projects. # makes a heading, - a list item, **bold**, [text](https://link).</label><textarea id="r_b" style="min-height:54vh;font-family:ui-monospace,Menlo,monospace;font-size:13px">${esc(C.resume.body)}</textarea>
+<div class="row" style="margin-top:8px"><button class="go" onclick="act(() => api('/content/resume', 'PUT', { headline: r_h.value, contact: r_c.value, body: r_b.value }), 'Saved. The page is updated.')">save the resume</button>${backBtn('resume', 'the resume')}<a class="btn" href="/plain" target="_blank">see the page</a></div>
+<p class="mute">${C.resume.saved ? 'This is your own saved version. Changes to the About you files no longer reach this page, and the in-game you has read it.' : 'Not saved yet: what you see is resume.md from the repository. Saving here makes this text the page instead.'}</p>`;
+
+const cProjects = () => `<div class="row"><h2 class="grow" style="margin:0">Projects (${C.projects.length})</h2><button onclick="cProj(-1)">new project</button>${backBtn('projects', 'the projects')}</div>
+<p class="mute">The first seven stand in the office as exhibits. All of them are on the office PC and the plain page, in this order.</p>
+<table><tr><th></th><th>name</th><th>link</th><th>one line</th><th>case study</th></tr>${C.projects.map((p, i) => `<tr class="click" onclick="cProj(${i})"><td style="white-space:nowrap"><button title="move up" onclick="event.stopPropagation();cMove(${i},-1)">&uarr;</button> <button title="move down" onclick="event.stopPropagation();cMove(${i},1)">&darr;</button></td><td><b>${p.featured ? '&#9733; ' : ''}${esc(p.name)}</b><br><span class="mute">${esc(p.id)}</span></td><td>${esc(p.url || '')}</td><td>${esc(p.text)}</td><td>${p.strip ? '<span class="ok">yes</span>' : '<span class="mute">no</span>'}</td></tr>`).join('')}</table>`;
+const saveProjects = (list, msg) => act(async () => { await api('/content/projects', 'PUT', list); closeDrawer(); }, msg);
+function cMove(i, d) { const l = [...C.projects], j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; saveProjects(l, 'Order saved'); }
+function cProj(i) {
+  const p = C.projects[i] || {}, s = p.strip || {};
+  const f = (id, label, val, area) => `<label>${label}</label>${area ? `<textarea id="p_${id}">${esc(val || '')}</textarea>` : `<input id="p_${id}" value="${esc(val || '')}">`}`;
+  openDrawer(`<h2>${i < 0 ? 'New project' : esc(p.name)}</h2>${f('name', 'Name', p.name)}${f('id', 'Id: lowercase and dashes. Personal links name projects by it. Empty makes one from the name.', p.id)}${f('url', 'Link', p.url)}${f('shot', 'Screenshot shown in its details: /shots/name.jpg from this site, or an https link', p.shot)}${f('text', 'One line: what it is', p.text, 1)}<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="p_featured" style="width:auto" ${p.featured ? 'checked' : ''}> Highlight it: a star in the office, first on the resume, named in the tour</label>
+<h2>Case study: the three panels its exhibit opens</h2>${f('problem', 'The problem', s.problem, 1)}${f('build', 'What you built', s.build, 1)}${f('result', 'The result', s.result, 1)}${f('role', 'Your role', s.role)}
+<div class="row" style="margin-top:12px"><button class="go" onclick="cProjSave(${i})">save</button>${i >= 0 ? `<button onclick="if(confirm('Remove this project?'))saveProjects(C.projects.filter((_, k) => k !== ${i}), 'Removed')">remove</button>` : ''}</div>`);
+}
+function cProjSave(i) {
+  const v = k => document.getElementById('p_' + k).value.trim(), l = [...C.projects];
+  const p = { id: v('id') || v('name').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), featured: document.getElementById('p_featured').checked, shot: v('shot'), name: v('name'), url: v('url'), text: v('text'), strip: { problem: v('problem'), build: v('build'), result: v('result'), role: v('role') } };
+  if (i < 0) l.push(p); else l[i] = p;
+  saveProjects(l, 'Project saved');
+}
+
+function cPlaces() {
+  const pl = place();
+  return `<div class="row">${[...C.rooms.map(r => [r.id, r.name]), ['yard', 'Outdoors']].map(([id, n]) => `<button class="${id === cPlace ? 'go' : ''}" onclick="cGo(() => { cPlace = '${id}'; })">${esc(n)}</button>`).join('')}<div class="grow"></div><button onclick="cAdd()">new item</button><button class="go" onclick="cSavePlace()">save ${esc(pl.name)}${cDirty ? ' (unsaved changes)' : ''}</button>${backBtn(placeKey(pl), 'this place as')}</div>
+<p class="mute">Drag an item to move it. Click it to change what it says, does or looks like. ${pl.yard ? 'The dashed box is the town inside the wall, and everything outside it is the yard. The red box is the hidden shrine: keep it clear.' : 'The door is at the bottom. Grey squares are furniture and grey dots are project exhibits, which follow the Projects list.'}</p>
+<div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:16px;align-items:start">${cMap(pl)}<div onchange="route()">${cSide(pl)}</div></div>
+${pl.yard ? '' : `<label>What the in-game you says this room is about</label><input value="${esc(pl.blurb)}" oninput="place().blurb = this.value; cDirty = true">`}`;
+}
+function cMap(pl) {
+  const y = pl.yard, a = y ? C.yard.area : { x0: -5, x1: 5, z0: -4, z1: 4 }, u = y ? 0.8 : 0.26, Y = C.yard;
+  const bg = y ? `<rect x="0" y="0" width="${Y.cols}" height="${Y.rows}" fill="#1e2a22" stroke="#9a95b3" stroke-dasharray=".5 .4" stroke-width=".12"/>${Y.buildings.map(b => `<rect x="${b.x}" y="${b.z}" width="${b.w}" height="${b.d}" fill="#3a3550"/><text x="${b.x + b.w / 2}" y="${b.z + b.d / 2 + 0.3}" font-size="1" fill="#9a95b3" text-anchor="middle">${esc(b.name)}</text>`).join('')}<rect x="${Y.shrine.x0}" y="${Y.shrine.z0}" width="${Y.shrine.x1 - Y.shrine.x0 + 1}" height="${Y.shrine.z1 - Y.shrine.z0 + 1}" fill="none" stroke="#ff8fa3" stroke-width=".15"/>`
+    : `<rect x="-4.7" y="-4" width="9.4" height="7.9" fill="#231f33"/><rect x="-.7" y="3.2" width="1.4" height=".7" fill="#4fd1ff" opacity=".35"/>${pl.decor.map(d => `<rect x="${d.x - 0.35}" y="${d.z - 0.35}" width=".7" height=".7" fill="#3a3550"><title>${esc(d.model)} (furniture)</title></rect>`).join('')}${pl.fixed.map(f => `<circle cx="${f.x}" cy="${f.z}" r=".2" fill="#6b6685"><title>${esc(f.label)} (a project)</title></circle>`).join('')}`;
+  return `<svg id="c_map" viewBox="${a.x0} ${a.z0} ${a.x1 - a.x0} ${a.z1 - a.z0}" style="width:100%;background:#1e1a2b;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none">${bg}
+${pl.items.map((it, i) => `<g data-i="${i}" style="cursor:grab" transform="translate(${it.x} ${it.z})"><circle r="${u}" fill="${esc(it.color || '#39ff88')}" stroke="${i === cSel ? '#ffffff' : '#15121c'}" stroke-width="${u / 3}"/><text y="${-u * 1.5}" font-size="${u * 1.2}" fill="#fbf7f2" text-anchor="middle" style="pointer-events:none">${esc(it.label)}</text></g>`).join('')}</svg>`;
+}
+function cSide(pl) {
+  const it = pl.items[cSel];
+  if (!it) return `<table>${pl.items.map((x, i) => `<tr class="click" onclick="cSel=${i};route()"><td><b>${esc(x.label)}</b><br><span class="mute">${esc(KIND_WORDS[x.kind || 'text'] || x.kind)}${x.prop ? ', looks like ' + esc(x.prop) : ''}</span></td><td class="mute" style="white-space:nowrap">${x.x}, ${x.z}</td></tr>`).join('') || '<tr><td class="mute">Nothing here yet. Press "new item".</td></tr>'}</table>`;
+  const set = (k, expr = 'this.value') => `oninput="cSet('${k}', ${expr})"`, step = pl.yard ? 1 : 0.1, kinds = pl.yard ? ['text', 'tracker', 'evals'] : C.kinds;
+  return `<div class="row"><h2 class="grow" style="margin:0">${esc(it.label)}</h2><button onclick="cSel=-1;route()">all items</button></div>
+<label>Label, shown when a visitor walks up to it</label><input value="${esc(it.label)}" ${set('label')}>
+<label>What it does</label><select ${set('kind')}>${kinds.map(k => `<option ${k === (it.kind || 'text') ? 'selected' : ''} value="${k}">${KIND_WORDS[k]}</option>`).join('')}</select>
+<label>What it looks like</label><select ${set('prop')}><option value="">${pl.yard ? 'nothing (invisible spot)' : 'decided by what it does, or a crate'}</option>${C.looks.map(l => `<option ${l === it.prop ? 'selected' : ''}>${l}</option>`).join('')}</select>
+<label>What it says</label><textarea ${set('text')}>${esc(it.text || '')}</textarea>
+<label>Link it opens afterwards (optional)</label><input value="${esc(it.url || '')}" placeholder="https://" ${set('url')}>
+${pl.yard ? '' : `<div class="row"><div class="grow"><label>Colour</label><input type="color" value="${esc(it.color || '#4fd1ff')}" ${set('color')} style="height:38px;padding:2px"></div><div class="grow"><label>Turn, in degrees</label><input type="number" step="15" value="${Math.round((it.ry || 0) * 180 / Math.PI)}" ${set('ry', 'this.value * Math.PI / 180')}></div></div>`}
+<div class="row"><div class="grow"><label>x (left to right)</label><input type="number" step="${step}" value="${it.x}" ${set('x', '+this.value')}></div><div class="grow"><label>z (back to front)</label><input type="number" step="${step}" value="${it.z}" ${set('z', '+this.value')}></div></div>
+<div class="row" style="margin-top:12px"><button onclick="if(confirm('Remove this item?')){place().items.splice(cSel, 1); cSel = -1; cDirty = true; route()}">remove item</button></div>`;
+}
+function cSet(k, v) { const it = place().items[cSel]; if (v === '' || v === 0 && k === 'ry' || v === 'text' && k === 'kind') delete it[k]; else it[k] = v; cDirty = true; }
+function cAdd() { const pl = place(); pl.items.push(pl.yard ? { label: 'new sign', prop: 'sign', x: Math.round(C.yard.cols / 2), z: C.yard.rows + 3, text: 'Say something here.' } : { label: 'new item', x: 0, z: 1.5, color: '#ffd166', text: 'Say something here.' }); cSel = pl.items.length - 1; cDirty = true; route(); }
+function cSavePlace() { const pl = place(); act(async () => { await api('/content/' + placeKey(pl), 'PUT', pl.yard ? { items: pl.items } : { blurb: pl.blurb, items: pl.items }); cDirty = false; }, 'Saved. Reload the game to see it.'); }
+// dragging on the map: pointer position to room or tile coordinates, snapped, kept inside the floor
+function cWire() {
+  const svg = document.getElementById('c_map'); if (!svg) return;
+  const pl = place(), a = pl.yard ? C.yard.area : { x0: -4.95, x1: 4.95, z0: -3.95, z1: 3.6 }, snap = pl.yard ? 1 : 0.1, fit = (v, lo, hi) => +Math.min(hi, Math.max(lo, Math.round(v / snap) * snap)).toFixed(2);
+  svg.onpointerdown = e => {
+    const g = e.target.closest('g[data-i]'); if (!g) return;
+    const i = +g.dataset.i; svg.setPointerCapture(e.pointerId);
+    svg.onpointermove = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()), x = fit(p.x, a.x0, a.x1), z = fit(p.y, a.z0, a.z1); if (x === pl.items[i].x && z === pl.items[i].z) return; Object.assign(pl.items[i], { x, z }); g.setAttribute('transform', `translate(${x} ${z})`); cDirty = true; };
+    svg.onpointerup = () => { svg.onpointermove = svg.onpointerup = null; cSel = i; route(); };
+  };
+}
+
+const cSite = () => `<h2>Booking link</h2><p class="mute">A calendar link, Cal.com or similar. With one set, the card on the cafe counter opens it.</p><input id="s_url" value="${esc(C.site.bookingUrl)}" placeholder="https://cal.com/you/20min">
+<h2>Guest book quotes</h2><p class="mute">One per line: quote | who | project. The guest book in the cafe shows them.</p><textarea id="s_q" style="min-height:160px">${esc(C.site.testimonials.map(t => [t.quote, t.who, t.project].filter(Boolean).join(' | ')).join('\n'))}</textarea>
+<div class="row" style="margin-top:8px"><button class="go" onclick="cSiteSave()">save</button>${backBtn('site', 'the booking link and quotes')}</div>`;
+function cSiteSave() { act(() => api('/content/site', 'PUT', { bookingUrl: s_url.value.trim(), testimonials: s_q.value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(([quote, who, project]) => ({ quote, who, project })) }), 'Saved'); }
+
+async function route() {
+  const tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
+  nav(tab);
+  try { main.innerHTML = await V[tab](); nav(tab); if (tab === 'visitors') filterV(); if (tab === 'content') cWire(); } catch (e) { main.innerHTML = `<p class="no">${esc(e.message)}</p>`; }
+}
+addEventListener('hashchange', () => { closeDrawer(); route(); });
+addEventListener('beforeunload', e => { if (cDirty) e.preventDefault(); });
+route(); setInterval(() => { if (location.hash.slice(1) in { '': 1, overview: 1 } && !drawer.classList.contains('open')) route(); }, 30000);
+</script>
+</body>
+</html>

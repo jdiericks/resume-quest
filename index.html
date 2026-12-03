@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jon-Luke Diericks | Resume Quest</title>
+  <meta name="description" content="Jon-Luke Diericks, software engineer and founder of Goodform, as a small video game. Walk in, look around, talk to him.">
+  <meta property="og:title" content="Jon-Luke Diericks | Resume Quest">
+  <meta property="og:description" content="A portfolio you can walk around in. Talk to the pixel version of Jon-Luke; he keeps real hours.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" href="/plain" title="Plain HTML version">
+  <link rel="alternate" type="text/markdown" href="/resume.md" title="Resume as Markdown">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="loading"><div class="slab">RESUME QUEST</div><div class="sub">Jon-Luke Diericks &middot; loading the town</div><div class="bar"><i></i></div><a href="/plain">skip to the plain resume &#8599;</a></div>
+  <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+  <div id="scan"></div>
+  <div id="ui">
+    <div id="desktop"></div>
+    <div id="prompt"></div>
+    <div id="toast" class="panel"></div>
+    <div id="dialog" class="panel"><button class="bye" hidden>walk away</button><div class="text"></div><input hidden maxlength="300" placeholder="type here"><div class="hint">&#9660;</div></div>
+    <div id="term" class="panel"><div class="bar"><span>jonluke@dev — zsh</span><button class="close">esc ✕</button></div><pre></pre><div class="line"><span>➜ ~</span><input autocomplete="off" spellcheck="false"></div></div>
+    <form id="form" class="panel" autocomplete="on">
+      <h2>ORDER PAD</h2>
+      <input name="name" placeholder="your name" required maxlength="80">
+      <input name="email" type="email" placeholder="email" required maxlength="120">
+      <input name="company" placeholder="company (optional)" maxlength="120">
+      <textarea name="message" rows="4" placeholder="what are you building?" required maxlength="2000"></textarea>
+      <label class="chk"><input type="checkbox" name="consent"> Let the in-game Jon-Luke look up your public work to tailor the rest of your visit. Optional; the message sends either way.</label>
+      <div class="row"><button type="submit">SEND</button><button type="button" class="close">cancel</button><span class="err"></span></div>
+    </form>
+    <div id="help">WASD: walk &middot; shift: dash &middot; space: jump &middot; E: interact / break &middot; B: block &middot; Q: material &middot; V: wave &middot; P: photo &middot; T: tour &middot; M: menu &middot; 1-3: travel</div>
+    <div id="topbar"><a id="resumeBtn" href="/plain" hidden>resume &#8599;</a><button id="menuBtn" type="button" aria-expanded="false" aria-controls="hud">menu</button></div>
+    <div id="hud" class="panel" hidden><a id="plain" href="/plain">resume, no game &#8599;</a><a id="mail" href="mailto:hi@jonluke.dev">hi@jonluke.dev</a><button id="tourBtn">tour</button><button id="motion">motion: on</button><button id="sfx">sound: off</button></div>
+    <div id="here" class="panel">1 here</div>
+    <div id="plate" class="panel"><b>Jon-Luke Diericks</b><span>Software engineer</span><span><a href="mailto:hi@jonluke.dev">hi@jonluke.dev</a> &middot; <a id="plateResume" href="/plain">resume &#8599;</a> &middot; <a href="/privacy">privacy</a></span></div>
+    <div id="quest" class="panel"></div>
+    <div id="caption" class="panel"><p></p><div class="row"><button type="button" class="next">continue</button><button type="button" class="skip">skip tour</button><a href="/plain">see the resume &#8599;</a></div></div>
+    <div id="stars" class="panel">&#9733; 0/7</div>
+    <div id="title"></div>
+    <div id="impact"></div>
+    <div id="invite" class="panel"><h2></h2><p></p><div class="row"><button class="letter">read the letter</button><a class="resume" href="/plain">resume &#8599;</a><button class="go">walk in</button></div></div>
+    <div id="letter" class="panel"><div class="bar"><h2>Cover letter</h2><button class="close">esc &#10005;</button></div><div class="body"></div></div>
+    <div id="strip" class="panel"><div class="bar"><h2></h2><button class="close">esc &#10005;</button></div><img class="shot" alt="" hidden><div class="panels"></div><div class="row"><span class="role"></span><button class="go">open it &#8599;</button></div></div>
+    <noscript><a id="plain" href="/plain">This is a WebGL game. Here is the plain HTML version.</a></noscript>
+    <div id="joy"><div></div></div>
+    <div id="btnA">A</div>
+    <div id="btnB">B</div>
+    <div id="btnJ">J</div>
+  </div>
+  <div id="fade"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

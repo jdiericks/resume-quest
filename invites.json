@@ -1,0 +1,64 @@
+{
+  "_readme": "Links that change the visit. ?from=<slug> for a traffic source, ?for=<slug> for one person or application. Edit freely; the server reads this file at boot.",
+  "sources": {
+    "linkedin": {
+      "tone": "professional",
+      "quest": "hiring",
+      "spawn": "office",
+      "intro": "You came in from LinkedIn, so I'll keep this tidy: the office has the work, the cafe has the contact form, and I answer questions in person.",
+      "emphasize": [
+        "goodform-cms",
+        "dispatch",
+        "launchkit"
+      ]
+    },
+    "github": {
+      "tone": "developer",
+      "quest": "curious",
+      "spawn": "office",
+      "intro": "GitHub crowd. The PC in the office runs a shell; git log is live. Source questions welcome.",
+      "emphasize": [
+        "goodform-cms",
+        "dispatch",
+        "noematic"
+      ]
+    },
+    "x": {
+      "tone": "playful",
+      "quest": "curious",
+      "spawn": "street",
+      "intro": "Hello, timeline. There is a wall around this town and you are allowed to break it.",
+      "emphasize": [
+        "noematic"
+      ]
+    },
+    "email": {
+      "tone": "client",
+      "quest": "client",
+      "spawn": "cafe",
+      "intro": "You got this link from Jon-Luke directly, so the cafe is open: menu, order pad, and the man himself.",
+      "emphasize": [
+        "jtaskco",
+        "pastrypods",
+        "jesa"
+      ]
+    }
+  },
+  "for": {
+    "example-co": {
+      "to": "Sam",
+      "company": "Example Co",
+      "role": "Senior Full-Stack Engineer",
+      "tone": "professional",
+      "quest": "hiring",
+      "spawn": "office",
+      "emphasize": [
+        "goodform-cms",
+        "dispatch",
+        "launchkit"
+      ],
+      "greeting": "Hi Sam. This town is my application for the Senior Full-Stack Engineer role at Example Co. The office has the three projects that matter most for it; the cafe has a way to reach me. Ask me anything.",
+      "coverLetter": "# Example Co, Senior Full-Stack Engineer\n\nHi Sam,\n\nI build platforms end to end: Goodform publishes a dozen client sites from one CMS, LaunchKit is a multi-tenant SaaS with a client portal, Noematic runs a business through an AI chat over MCP tools. Vue and TypeScript on the front, Node and Postgres behind, Railway and Vercel underneath.\n\nWhat I would bring to Example Co: [TODO: two sentences tying your work to their product].\n\nThis site is the resume. Walk around, or press the plain version if you have ninety seconds.\n\nJon-Luke"
+    }
+  }
+}
