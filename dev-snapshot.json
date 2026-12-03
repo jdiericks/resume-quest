@@ -1,6 +1,16 @@
 {
- "at": "2026-12-03T21:09:37.719Z",
+ "at": "2026-12-03T21:17:25.026Z",
  "git": [
+  {
+   "hash": "ffe8b6d",
+   "date": "2026-12-03",
+   "subject": "While a dialog is open, only the bubble is on screen"
+  },
+  {
+   "hash": "a046ce6",
+   "date": "2026-12-03",
+   "subject": "Six easter eggs, the name card at the bottom left, diagonal turning, screenshot slots for the CMS and Dispatch"
+  },
   {
    "hash": "0cdf4cb",
    "date": "2026-12-03",
@@ -16,7 +26,7 @@
   "total": 16,
   "pass": 16,
   "fail": 0,
-  "ms": 693,
+  "ms": 705,
   "names": [
    {
     "ok": true,
