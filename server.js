@@ -170,13 +170,43 @@ const plain = (b, projects = PROJECTS, personal = false, headline = resume().hea
 <title>${OWNER_FULL} | Software engineer</title><meta name="description" content="${esc(DESCRIPTION)}">
 <link rel="canonical" href="${b}/plain"><link rel="alternate" type="text/markdown" href="${b}/resume.md" title="This resume as Markdown">${personal ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="profile"><meta property="og:title" content="${OWNER_FULL} | Software engineer"><meta property="og:description" content="${esc(resume().headline)}"><meta property="og:url" content="${b}/plain"><meta property="og:image" content="${b}/og.png"><meta name="twitter:card" content="summary_large_image">
-<style>body{max-width:720px;margin:40px auto;padding:0 20px;font:16px/1.65 system-ui,sans-serif;color:#15121c;background:#fbf7f2}a{color:#0a7a4f}h1{font-size:28px;margin:0}h2{margin-top:2em;border-bottom:3px solid #15121c;padding-bottom:4px}h3{margin-bottom:.2em}code{background:#eee;padding:1px 4px}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.play{display:inline-block;background:#15121c;color:#fbf7f2;padding:8px 12px;text-decoration:none}.proj{margin:1em 0}</style></head><body>
+<style>body{max-width:720px;margin:40px auto;padding:0 20px;font:16px/1.65 system-ui,sans-serif;color:#15121c;background:#fbf7f2}a{color:#0a7a4f}h1{font-size:28px;margin:0}h2{margin-top:2em;border-bottom:3px solid #15121c;padding-bottom:4px}h3{margin-bottom:.2em}code{background:#eee;padding:1px 4px}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.play{display:inline-block;background:#15121c;color:#fbf7f2;padding:8px 12px;text-decoration:none}.proj{margin:1em 0}
+#twin{position:fixed;right:16px;bottom:12px;border:0;background:none;padding:0;cursor:pointer}#twin img{display:block;height:120px;filter:drop-shadow(0 3px 0 rgba(21,18,28,.3))}#twin:focus-visible{outline:3px solid #0a7a4f;outline-offset:4px}#twin b{position:absolute;right:100%;bottom:72%;margin-right:4px;white-space:nowrap;background:#fff;border:3px solid #15121c;padding:4px 8px;font-size:13px}#twin[aria-expanded=true] b{display:none}
+#chat{position:fixed;right:16px;bottom:140px;width:min(340px,calc(100vw - 32px));max-height:min(60vh,520px);display:flex;flex-direction:column;background:#fff;border:4px solid #15121c;box-shadow:6px 6px 0 #15121c;font-size:14px;line-height:1.5}#chat[hidden]{display:none}#chat .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;background:#15121c;color:#fbf7f2}#chat .x{background:none;border:0;color:inherit;font:inherit;font-size:20px;line-height:1;padding:2px 8px;cursor:pointer}#chat .log{flex:1;overflow:auto;padding:12px 14px}#chat .log p{margin:0 0 10px;white-space:pre-wrap}#chat .you{color:#0a7a4f}#chat form{display:flex;border-top:3px solid #15121c}#chat input{flex:1;min-width:0;border:0;padding:10px 12px;font:inherit;background:#fff}#chat form button{border:0;background:#0a7a4f;color:#fff;font:inherit;padding:0 14px;cursor:pointer}
+body{padding-bottom:150px}@media print{#twin,#chat{display:none}body{padding-bottom:0}}</style></head><body>
 <div class="top"><h1>${OWNER_FULL}</h1><span><a class="play" href="/resume.pdf">PDF</a> <a class="play" href="/">Play the game version</a></span></div>
 <p>${esc(headline)}</p><p>${contactHtml(noTodo(resume().contact))}</p>
 <!--cover-->${projects.some(p => p.featured) ? `<h2>Projects</h2>${projHtml(projects.filter(p => p.featured))}` : ''}${mdToHtml(resume().body)}
 <h2>Additional projects</h2>${projHtml(projects.filter(p => !p.featured))}${quotesHtml()}
 <p style="margin-top:3em;font-size:14px"><a href="/blog">Blog</a> &middot; <a href="/privacy">Privacy</a></p>
 ${jsonLd(b)}
+<button id="twin" type="button" aria-expanded="false" aria-controls="chat"><b>Questions? Ask me.</b><img src="/owner.png" width="138" height="240" alt="${OWNER}, the in-game version"></button>
+<section id="chat" role="dialog" aria-label="Chat with ${OWNER}" hidden><div class="bar"><span>${OWNER}, the in-game one</span><button type="button" class="x" aria-label="Close chat">&times;</button></div><div class="log" role="log" aria-live="polite"></div><form><input maxlength="300" placeholder="ask about the work" aria-label="Your message" autocomplete="off"><button type="submit">Send</button></form></section>
+<script>(() => {
+  // Clippy, but him: the same twin as the game, on the same /api/chat, with the same visitor cookie.
+  const $ = id => document.getElementById(id), twin = $('twin'), box = $('chat'), log = box.querySelector('.log'), form = box.querySelector('form'), input = form.querySelector('input');
+  const linked = /[?&](for|from)=/.test(location.search) ? fetch('/api/invite?' + location.search.slice(1)).catch(() => {}) : Promise.resolve(); // bind the link to this visitor, as the game does on load
+  const line = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; log.append(p); log.scrollTop = log.scrollHeight; return p; };
+  let busy = false;
+  async function send(message) { // null: the visitor just opened the panel
+    busy = true; input.disabled = true;
+    const p = line('him', '. . .');
+    try {
+      await linked;
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: 'plain', message, local: { page: 'the plain HTML resume at /plain, where you are a small helper in the corner; no rooms here, the game is at /', hour: new Date().getHours(), lang: navigator.language } }) });
+      if (!r.ok) throw new Error(r.statusText);
+      const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
+      for (;;) { const { value, done } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); p.textContent = t; log.scrollTop = log.scrollHeight; }
+      if (!t) throw new Error('empty');
+    } catch { p.textContent = 'My brain is offline right now. The contact line at the top of the page reaches the real one.'; }
+    busy = false; input.disabled = false; input.focus();
+  }
+  const toggle = open => { box.hidden = !open; twin.setAttribute('aria-expanded', open); if (!open) return twin.focus(); input.focus(); if (!log.children.length) send(null); };
+  twin.onclick = () => toggle(box.hidden);
+  box.querySelector('.x').onclick = () => toggle(false);
+  box.onkeydown = e => { if (e.key === 'Escape') toggle(false); };
+  form.onsubmit = e => { e.preventDefault(); const q = input.value.trim(); if (!q || busy) return; input.value = ''; line('you', q); send(q); };
+})();</script>
 </body></html>`;
 // Blog posts for the desktop: posts/YYYY-MM-DD-slug.md, first line is the title.
 const POSTS = readdirSync('posts').filter(f => /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/.test(f)).sort().reverse().map(f => {
@@ -392,7 +422,7 @@ const ctxFor = async (p, req) => ({
 app.post('/api/chat', async (req, res) => {
   const p = req.profile;
   await ensureGeo(p, req.ip);
-  const room = TOWN.find(x => x.id === req.body?.room)?.name ?? 'town';
+  const room = req.body?.room === 'plain' ? 'corner of the plain resume page' : TOWN.find(x => x.id === req.body?.room)?.name ?? 'town';
   const msg = clean(req.body?.message, 500);
   p.chat ??= [];
   if (!modelBudget(req, 12, 200)) return res.type('text/plain').send('Give me a minute. Even pixels need to breathe.');
