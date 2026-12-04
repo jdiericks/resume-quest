@@ -400,7 +400,8 @@ const ctxFor = async (p, req) => ({
 app.post('/api/chat', async (req, res) => {
   const p = req.profile;
   await ensureGeo(p, req.ip);
-  const room = req.body?.room === 'plain' ? 'corner of the plain resume page' : TOWN.find(x => x.id === req.body?.room)?.name ?? 'town';
+  const onPlain = req.body?.room === 'plain'; // the figure in the corner of /plain: no rooms to point at, no counter to send people to
+  const room = onPlain ? 'corner of the plain resume page' : TOWN.find(x => x.id === req.body?.room)?.name ?? 'town';
   const msg = clean(req.body?.message, 500);
   p.chat ??= [];
   if (!modelBudget(req, 12, 200)) return res.type('text/plain').send('Give me a minute. Even pixels need to breathe.');
@@ -418,7 +419,7 @@ app.post('/api/chat', async (req, res) => {
   // The game's pixel font has no curly quotes or long dashes, and some models love them. One character in, one out, so it is safe per chunk.
   const plainChars = t => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, '-').replace(/\u00a0/g, ' ');
   // the canned answer: no model key, or the model failed (a bad key, an empty balance at the gateway)
-  const offline = async () => { const text = msg ? `The real ${OWNER} answers that one; my brain is not plugged in yet. The cafe counter reaches him.` : fallbackGreeting(ctx); await finish(text); return text; };
+  const offline = async () => { const text = msg ? `The real ${OWNER} answers that one; my brain is not plugged in yet. ${onPlain ? 'The contact line at the top of this page reaches him.' : 'The cafe counter reaches him.'}` : fallbackGreeting(ctx); await finish(text); return text; };
   if (!modelReady) return res.type('text/plain').send(await offline());
   try {
     const result = streamText({
@@ -427,6 +428,7 @@ app.post('/api/chat', async (req, res) => {
       instructions: [
         { role: 'system', content: twinPrompt(), providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } } },
         { role: 'system', content: `Live context:\n${JSON.stringify(ctx, null, 1)}` },
+        ...(onPlain ? [{ role: 'system', content: `Right now you are not in the game: you are a small figure in the corner of his plain HTML resume page. There are no rooms, buildings, exhibits or cafe counter here and you cannot point at anything, so never offer to. Anything outside the knowledge base goes to the real ${OWNER} by email, in the contact line at the top of this page; the game itself is at /.` }] : []),
       ],
       messages: p.chat.slice(-24).map(({ role, content }) => ({ role, content })),
       tools: {
@@ -435,11 +437,11 @@ app.post('/api/chat', async (req, res) => {
           inputSchema: z.object({ question: z.string() }),
           execute: async ({ question }) => { await store.addGap(p.id, clean(question, 300)); return 'noted'; },
         }),
-        pointTo: tool({
+        ...(onPlain ? {} : { pointTo: tool({
           description: 'Point the visitor at a room, and optionally one exhibit in it, when the answer lives there.',
           inputSchema: z.object({ room: z.enum(['house', 'office', 'cafe', 'yard']), item: z.string().optional() }),
           execute: async ({ room, item }) => { p.pointer = { room, item: item || null }; p.events.push({ t: Date.now(), type: 'pointed', data: { room } }); return 'pointing'; },
-        }),
+        }) }),
         ...(p.name && !p.experience ? { searchPerson: tool({
           description: 'Search the public web for the visitor by name. Use at most once, and only when it would help.',
           inputSchema: z.object({ query: z.string().describe('name plus any known city or company') }),
