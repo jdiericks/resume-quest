@@ -1,6 +1,16 @@
 {
- "at": "2026-12-04T00:33:57.752Z",
+ "at": "2026-12-04T00:47:48.035Z",
  "git": [
+  {
+   "hash": "450b13c",
+   "date": "2026-12-03",
+   "subject": "On the plain page the twin has no rooms to point at"
+  },
+  {
+   "hash": "7cdeda0",
+   "date": "2026-12-03",
+   "subject": "Snapshot before deploy"
+  },
   {
    "hash": "b58135a",
    "date": "2026-12-03",
@@ -65,23 +75,13 @@
    "hash": "d2b7bc6",
    "date": "2026-12-03",
    "subject": "The blue box is bigger on the inside, and its console and the stone ring lead to another world"
-  },
-  {
-   "hash": "959d07b",
-   "date": "2026-12-03",
-   "subject": "A stone ring in the west yard and a blue box in town that lead to each other"
-  },
-  {
-   "hash": "33dd970",
-   "date": "2026-12-03",
-   "subject": "No comparison to another game in the README, the build post or the code"
   }
  ],
  "tests": {
   "total": 16,
   "pass": 16,
   "fail": 0,
-  "ms": 496,
+  "ms": 623,
   "names": [
    {
     "ok": true,
