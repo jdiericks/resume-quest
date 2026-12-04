@@ -18,8 +18,10 @@ scene.add(new THREE.HemisphereLight('#fff6e8', '#5a4a6a', 1.2));
 const sun = new THREE.DirectionalLight('#ffe9d6', 1.6); sun.position.set(200, 400, 500); scene.add(sun);
 const fit = () => { renderer.setSize(innerWidth, innerHeight); camera.right = innerWidth; camera.bottom = -innerHeight; camera.updateProjectionMatrix(); };
 addEventListener('resize', fit); fit();
-const HEIGHT = 170; // px tall; character() makes him 1.5 units
+const HEIGHT = innerWidth < 600 ? 120 : 170; // px tall; character() makes him 1.5 units
 const him = character('owner', new THREE.Object3D()); him.scale.setScalar(HEIGHT / 1.5); scene.add(him);
+const BW = Math.round(HEIGHT * 0.65), BH = HEIGHT + 10; // the button that follows him, for clicks and the keyboard
+twin.style.width = `${BW}px`; twin.style.height = `${BH}px`;
 const YAW = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 };
 
 const seat = () => ({ x: innerWidth - 90, y: innerHeight - 4 }); // bottom-right corner, under the chat panel
@@ -37,7 +39,9 @@ function frame() {
   const u = him.userData;
   if (target || act === 'idle' || !u.model) pose(him, { facing, moving: !!target, dashing: running, camera, dt });
   else { u.mixer.update(dt); him.rotation.set(0, YAW[facing], 0); u.model.position.set(0, u.floor, 0); play(him, act); }
-  twin.style.left = `${pos.x - 55}px`; twin.style.top = `${pos.y - 180}px`;
+  twin.style.left = `${pos.x - BW / 2}px`; twin.style.top = `${pos.y - BH}px`;
+  const side = pos.y < BH + 80; twin.classList.toggle('side', side); // near the top, the bubble goes beside him (under his feet on a phone) instead of off the screen
+  if (!hint.hidden) { const w = hint.offsetWidth; hint.style.left = `${side && innerWidth >= 600 ? -w - 6 : clamp(pos.x - w / 2, 8, innerWidth - 8 - w) - (pos.x - BW / 2)}px`; } // centred on him, kept on the screen
   renderer.render(scene, camera);
 }
 const loop = () => { if (document.hidden) return; frame(); if (!still) requestAnimationFrame(loop); };
@@ -61,7 +65,7 @@ async function show() {
   while (!hasModel(him) && performance.now() - t0 < 8000) await wait(100); // no model: nothing to see, the chat still works
   if (!hasModel(him) || still || sessionStorage.plainTour) { Object.assign(pos, seat()); return sit(); } // once per tab; a reload does not replay it
   sessionStorage.plainTour = 1;
-  await go({ x: clamp(innerWidth * 0.55, 110, innerWidth - 110), y: pos.y });
+  await go({ x: clamp(innerWidth * 0.55, BW, innerWidth - BW), y: pos.y });
   if (!tour) return;
   doing('wave'); bubble("Hi. I'm Jon-Luke, the in-game one. Ten seconds, then I'll get out of the way.");
   await wait(3200);
@@ -70,7 +74,7 @@ async function show() {
     bubble(''); doing('idle');
     el.scrollIntoView({ block: 'center', behavior: 'smooth' }); await wait(700);
     const r = el.getBoundingClientRect();
-    await go({ x: clamp(r.right + 70, 110, innerWidth - 110), y: clamp(r.bottom + 6, 190, innerHeight - 4) }, true);
+    await go({ x: clamp(r.right + 70, BW, innerWidth - BW), y: clamp(r.bottom + 6, BH + 10, innerHeight - 4) }, true);
     if (!tour) return;
     doing('point', 'left'); bubble(text);
     await wait(2800);
