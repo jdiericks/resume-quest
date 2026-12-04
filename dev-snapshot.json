@@ -1,6 +1,36 @@
 {
- "at": "2026-12-04T00:06:01.782Z",
+ "at": "2026-12-04T00:33:57.752Z",
  "git": [
+  {
+   "hash": "b58135a",
+   "date": "2026-12-03",
+   "subject": "Merge plain-assistant: the in-game Jon-Luke tours and chats on the plain resume"
+  },
+  {
+   "hash": "f5aae9c",
+   "date": "2026-12-03",
+   "subject": "Plain page: the phone rules go after the chat rules so the 16px input wins"
+  },
+  {
+   "hash": "ad7586a",
+   "date": "2026-12-03",
+   "subject": "Plain-page tour: bubbles stay on screen, and it fits a phone"
+  },
+  {
+   "hash": "0547c8f",
+   "date": "2026-12-03",
+   "subject": "The in-game Jon-Luke gives the plain resume a tour, then sits in the corner"
+  },
+  {
+   "hash": "1b22b32",
+   "date": "2026-12-03",
+   "subject": "Clippy-style twin on the plain resume"
+  },
+  {
+   "hash": "218ae8f",
+   "date": "2026-12-03",
+   "subject": "Snapshot before deploy"
+  },
   {
    "hash": "06d700a",
    "date": "2026-12-03",
@@ -45,43 +75,13 @@
    "hash": "33dd970",
    "date": "2026-12-03",
    "subject": "No comparison to another game in the README, the build post or the code"
-  },
-  {
-   "hash": "fd55de2",
-   "date": "2026-12-03",
-   "subject": "Call it a small video game, with no comparison to another game"
-  },
-  {
-   "hash": "571898a",
-   "date": "2026-12-03",
-   "subject": "A blog page at /blog, linked from the name card, the posts and the plain resume"
-  },
-  {
-   "hash": "5806d8e",
-   "date": "2026-12-03",
-   "subject": "Snapshot before deploy"
-  },
-  {
-   "hash": "ffe8b6d",
-   "date": "2026-12-03",
-   "subject": "While a dialog is open, only the bubble is on screen"
-  },
-  {
-   "hash": "a046ce6",
-   "date": "2026-12-03",
-   "subject": "Six easter eggs, the name card at the bottom left, diagonal turning, screenshot slots for the CMS and Dispatch"
-  },
-  {
-   "hash": "0cdf4cb",
-   "date": "2026-12-03",
-   "subject": "Snapshot of the tests and log for the office PC"
   }
  ],
  "tests": {
   "total": 16,
   "pass": 16,
   "fail": 0,
-  "ms": 588,
+  "ms": 496,
   "names": [
    {
     "ok": true,
