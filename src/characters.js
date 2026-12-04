@@ -38,6 +38,7 @@ export function character(name, spriteMesh) {
     const best = {};
     for (const c of gltf.animations) {
       const n = c.name.toLowerCase();
+      g.userData.clips[n] = mixer.clipAction(c); // every clip by name too, for the plain page's tour (wave, point, sitfloor)
       const key = /sit/.test(n) ? 'sit' : /sleep|lie|death/.test(n) ? 'sleep' : /run/.test(n) ? 'run' : /walk/.test(n) ? 'walk' : /idle/.test(n) ? 'idle' : null;
       if (!key) continue;
       const score = n.length + (COMBAT.test(n) ? 100 : 0) + (key === 'sit' && !/idle/.test(n) ? 50 : 0) + (key === 'sleep' && /death/.test(n) ? 30 : 0);

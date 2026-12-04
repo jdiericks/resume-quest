@@ -183,8 +183,10 @@ striped awning, round sign, string lights and umbrella tables. Dusk sky, neon, s
 - `/plain`: the 90-second HTML version generated from the persona files, with JSON-LD; linked from the
   HUD and the `<noscript>` fallback. `/?mode=plain` redirects there. The in-game Jon-Luke stands in its
   bottom-right corner, Clippy-style: click him (or Tab to him and press Enter) and a small panel opens on
-  the same `/api/chat` the game uses, with the same visitor cookie and the link's `?for=`/`?from=` context
-  (`public/owner.png` is a render of `owner.glb`). Esc closes it; print hides it.
+  the same `/api/chat` the game uses, with the same visitor cookie and the link's `?for=`/`?from=` context.
+  He is the game's own model on a transparent canvas over the page (`src/plain.js`, a second Vite entry): on the
+  first load in a tab he walks in, waves, runs to Projects, Experience and the game link and points, then sits on
+  the floor in the corner until clicked (reduced motion: he just sits). Esc closes the chat; print hides all of it.
 - Unanswered questions: the twin calls `noteGap` when a question is outside the knowledge base;
   answer them in `/admin` under Questions (live at once) or in `persona/faq.md`.
 - Jev bouncer: every visitor message is judged (injection, probing, abuse, intent) before Claude

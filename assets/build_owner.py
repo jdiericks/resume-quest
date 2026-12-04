@@ -301,7 +301,8 @@ bpy.ops.object.mode_set(mode='EDIT')
 eb = rig.data.edit_bones.new('lids'); eb.head, eb.tail, eb.parent = (0, -0.2, 1.6), (0, -0.2, 1.72), rig.data.edit_bones['head']
 bpy.ops.object.mode_set(mode='OBJECT')
 
-KEEP = {'Idle': 'Idle', 'Walking_A': 'Walk', 'Running_A': 'Run', 'Sit_Chair_Idle': 'Sit', 'Lie_Idle': 'Lie'}  # the game matches clips by these names
+KEEP = {'Idle': 'Idle', 'Walking_A': 'Walk', 'Running_A': 'Run', 'Sit_Chair_Idle': 'Sit', 'Lie_Idle': 'Lie',  # the game matches clips by these names
+        'Cheer': 'Wave', 'Spellcast_Shoot': 'Point', 'Sit_Floor_Idle': 'SitFloor'}  # the plain page's tour (src/plain.js)
 ad = rig.animation_data
 for t in list(ad.nla_tracks): ad.nla_tracks.remove(t)
 ad.action = None
@@ -338,7 +339,7 @@ for f in range(f0, f1 + 1):
         for n in (f'wrist.{side}', f'hand.{side}'):
             rig.pose.bones[n].rotation_quaternion = (1, 0, 0, 0); rig.pose.bones[n].keyframe_insert('rotation_quaternion', frame=f)
 
-for name in ('Walk', 'Run', 'Sit', 'Lie', 'Idle'):  # stashed, muted tracks: the glTF exporter writes one clip per action
+for name in KEEP.values():  # stashed, muted tracks: the glTF exporter writes one clip per action
     t = ad.nla_tracks.new(); t.name = name; t.strips.new(name, 0, bpy.data.actions[name]); t.mute = True
 use('Idle'); scene.frame_start, scene.frame_end = 0, int(bpy.data.actions['Idle'].frame_range[1]); scene.frame_set(0)
 
