@@ -52,6 +52,17 @@
         "pastrypods",
         "jesa"
       ]
+    },
+    "hiring": {
+      "tone": "professional",
+      "quest": "hiring",
+      "spawn": "office",
+      "intro": "You are here about a role, so the visit is short: the office has the work, the cafe counter reaches me, and the resume stays one click away.",
+      "emphasize": [
+        "goodform-cms",
+        "dispatch",
+        "launchkit"
+      ]
     }
   },
   "for": {
@@ -70,6 +81,20 @@
       ],
       "greeting": "Hi Sam. This town is my application for the Senior Full-Stack Engineer role at Example Co. The office has the three projects that matter most for it; the cafe has a way to reach me. Ask me anything.",
       "coverLetter": "# Example Co, Senior Full-Stack Engineer\n\nHi Sam,\n\nI build platforms end to end: Goodform publishes a dozen client sites from one CMS, LaunchKit is a multi-tenant SaaS with a client portal, Noematic runs a business through an AI chat over MCP tools. Vue and TypeScript on the front, Node and Postgres behind, Railway and Vercel underneath.\n\nWhat I would bring to Example Co: [TODO: two sentences tying your work to their product].\n\nThis site is the resume. Walk around, or press the plain version if you have ninety seconds.\n\nJon-Luke"
+    },
+    "brainrider": {
+      "company": "Brainrider",
+      "role": "CMS Web Developer",
+      "tone": "professional",
+      "quest": "hiring",
+      "spawn": "office",
+      "emphasize": [
+        "goodform-cms",
+        "dispatch",
+        "noematic"
+      ],
+      "greeting": "Hi Brainrider team. This town is my application for the CMS Web Developer role. The office has the CMS I built and the AI ticketing app that does CMS work under my review; the cafe counter reaches me. Ask me anything.",
+      "coverLetter": "# Brainrider, CMS Web Developer\n\nHi Brainrider team,\n\nCMS work is most of what I have done for ten years. At Equisolve I have built hundreds of responsive, accessible investor relations sites for public companies in an enterprise CMS with PHP, HTML, CSS and JavaScript, on launch deadlines that do not move. Before that I led WordPress and Vue client projects at an agency. On my own time I designed and built the Goodform CMS, which publishes a static site per client from blueprints; a new site goes from start to client review in three hours.\n\nThe AI part of your posting is the part I am most excited about. I built Dispatch, a ticketing app where AI agents edit through the CMS API or open a pull request from a sandbox, and nothing publishes until I have reviewed the diff. It has cleared more than 40 accessibility fixes and client revisions at about a minute a ticket. At Equisolve an MCP issue tracker I built feeds review findings to my coding tools, and issues found in review fell from 5 to 10 a site to 2 or 3. Speed with a review gate is how I already work.\n\nI QA to WCAG 2.1 AA, review colleagues' code, and work remote on Pacific time.\n\nThis site is the resume. Walk around, or press the plain version if you have ninety seconds.\n\nJon-Luke"
     }
   }
 }
